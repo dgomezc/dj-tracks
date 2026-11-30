@@ -254,7 +254,7 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   migraciones; no registra una escucha por cargar estadísticas.
 
 ### Bloque 6 — Cierre
-- **F6.1 Docker**: Dockerfiles (con ffmpeg si se usa), `docker-compose` (db, api, ui), despliegue en Ubuntu Server.
+- **F6.1 Docker**: imagen de aplicación con FFmpeg, Compose (`db`, `app`) y despliegue en Ubuntu Server.
   Decisiones confirmadas el 12/11/2026: PostgreSQL nuevo en contenedor, sin
   sustituir ni importar automáticamente la BD del NAS; una única URL pública
   para interfaz y audio. API/PostgreSQL quedan sin puertos publicados.
@@ -267,8 +267,8 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   de rutas, playlists, marcas y ondas comparten el bind mount `dj-tracks-data`.
   Despliegue HTTP solo en red local/VPN, sin añadir autenticación ni TLS.
   Alternativa GHCR preparada, pendiente de validación: una imagen linux/amd64
-  para API, Blazor y React en contenedores separados; ambas UI publican
-  sus puertos y API/BD permanecen internas;
+  con API, Blazor y React en un único contenedor supervisado; ambas UI publican
+  sus puertos, API solo escucha en loopback y BD permanece separada;
   cada PR mergeado en develop incrementa PATCH y publica imagen, Release y
   comentario con su resumen obligatorio; ambas UI muestran versión y novedades
   de la imagen sin consultar GitHub. Recuperación manual por número de PR.
@@ -330,7 +330,8 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   compartidas con Blazor; mismo origen para audio y CRUD, sin añadir CORS.
   Perfil VS **DJ Tracks (Api + React)**; `npm run dev` opcional en `5173`.
   Build y publish integrados, Node 24+ solo para desarrollo/compilación.
-  Override Docker opt-in `compose.react.yml`, sin cambiar el despliegue Blazor.
+  Compose incluye React y Blazor en el único contenedor de aplicación; se
+  retiró el antiguo override `compose.react.yml`.
   **Estado:** aceptada y cerrada por petición del usuario del 30/11/2026,
   con autorización expresa de integración en `develop` mediante el PR #29.
   Aceptación global, sin desglose de pruebas manuales. Checklist,

@@ -9,6 +9,9 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 - **Versionado automático y novedades: pendiente de integración y validación.**
   PR [#32](https://github.com/dgomezc/dj-tracks/pull/32) hacia `develop`.
+  El 30/11/2026 el usuario pide reunir API, Blazor y React en un único
+  contenedor de aplicación; PostgreSQL permanece separado. La imagen `v1.0.0`
+  publicada es anterior y no contiene esta corrección.
   La publicación se prepara por PR mergeado en `develop`; la comprobación de
   resumen solo será obligatoria si se configura la protección de la rama tras
   integrar el workflow. No se ha creado una versión de prueba ni ejecutado el
@@ -81,10 +84,10 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Imagen única GHCR: publicación y despliegue
 
-**Requisitos y pasos:** integrar primero los archivos y seguir
-`docs/DESPLIEGUE-GHCR.md`. Para la versión publicada `v1.0.0`, en Ubuntu
-amd64 con Docker/Compose, obtener
-`compose.ghcr.yml` y `.env.example` de esa misma etiqueta; preparar `.env`,
+**Requisitos y pasos:** integrar primero los archivos, esperar a la publicación
+de una versión posterior a `v1.0.0` y seguir `docs/DESPLIEGUE-GHCR.md`. En
+Ubuntu amd64 con Docker/Compose, obtener `compose.ghcr.yml` y `.env.example`
+de esa misma etiqueta; preparar `.env`,
 cuatro carpetas existentes y permisos UID 1654. Arrancar con
 `docker compose -f compose.ghcr.yml up -d` y abrir
 `http://IP_DEL_SERVIDOR:5050` y `http://IP_DEL_SERVIDOR:5051` desde LAN/VPN.
@@ -100,8 +103,9 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Reejecutar la publicación por número de PR: conserva versión y resumen,
   no sobrescribe la imagen ni duplica el comentario. Probar un fallo parcial
   controlado antes de la publicación y confirmar la recuperación.
-- [ ] Compose sin fuentes: `db` saludable, `api`, `ui` y `react` activos;
-  puertos 5050 y 5051 publicados, API/BD sin puertos del host.
+- [ ] Compose sin fuentes: `db` saludable y un único contenedor `app` activo;
+  puertos 5050 y 5051 publicados, API/BD sin puertos del host. Comprobar que
+  `app` usa UID 1654 y que la API no acepta conexiones de otro contenedor.
 - [ ] En ambas UI comprobar bibliotecas, carátulas, interactividad, audio,
   seek y Subsonic; React comparte API y datos con Blazor.
 - [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,
@@ -119,6 +123,20 @@ visualmente la SPA. Simulaciones aisladas comprobaron resumen obligatorio,
 fallo parcial, reintento sin reconstruir, resumen congelado y recuperación
 de imagen ausente. No sustituyen una ejecución real de Actions ni comprueban
 el registro o publicación reales de esta revisión.
+
+**Revisión del contenedor único:** repetir todas las comprobaciones anteriores
+de interfaz y persistencia con la futura imagen, pues cambia la topología.
+Son nuevas las verificaciones de un único contenedor `app`, aislamiento de la
+API, parada y reinicio ante fallo. La imagen publicada `v1.0.0` no se modificó.
+El agente compiló `dotnet build DjTracks.slnx` sin errores, construyó la imagen
+local y validó ambos Compose. Con PostgreSQL y datos sintéticos aislados
+comprobó `app` único como UID 1654, los puertos publicados, bloqueo de la API
+desde otro contenedor, HTML/recursos y metadatos de ambas UI, API vía React,
+audio Range y ping Subsonic por ambas UI. También verificó `docker run`,
+metadatos con HTML escapado, conflictos de puertos por variables globales,
+parada limpia, fallo del contenedor al terminar cada uno de los tres procesos
+y reinicio automático con `restart: unless-stopped`.
+No se ha probado visualmente ni desplegado en Ubuntu.
 
 **Comprobaciones de la revisión original:** `dotnet build DjTracks.slnx` correcto con Node
 24 aislado; npm avisó de que ESLint 9 ya no tiene soporte. Ambos modelos
@@ -204,9 +222,8 @@ sin atribuir resultados individuales que el usuario no ha detallado.
   diálogos/tooltips y móvil: persisten preferencias; controles accesibles
   y visibles. Sin lateral, gestionar playlists desde su página.
 - [ ] **Integración:** abrir una URL profunda de React, reiniciar y comparar
-  datos con Blazor. Si usas Docker, ejecutar el override opcional
-  `compose.react.yml`: React en `5051`, Blazor en `5050`, mismos datos,
-  sin publicar API/BD. Solo LAN/VPN.
+  datos con Blazor. En el Compose actual ambos se ejecutan en `app`: React en
+  `5051`, Blazor en `5050`, mismos datos, sin publicar API/BD. Solo LAN/VPN.
 
 **Comprobaciones del agente con datos sintéticos aislados:**
 
@@ -492,7 +509,7 @@ confirmación individual de cada comprobación.
 - [ ] Con copias migradas, abrir y reproducir playlists manuales/automáticas
   y comprobar marcas anteriores antes de retirar los respaldos.
 - [ ] Cambiar una ruta, reiniciar API (VS) o ejecutar
-  `docker compose up -d api` (Docker): se usa la nueva ruta sin consultar
+  `docker compose up -d app` (Docker): se usa la nueva ruta sin consultar
   `settings.json`. Editar `.env` sin recrear no cambia el proceso existente.
 - [ ] En un entorno de prueba, una ruta obligatoria vacía/relativa o raíz de
   datos ausente/sin permisos impide iniciar con error explícito y no crea

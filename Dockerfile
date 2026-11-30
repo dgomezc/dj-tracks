@@ -17,7 +17,7 @@ RUN dotnet publish src/DjTracks.Api/DjTracks.Api.csproj -c Release -o /out/api -
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg python3-minimal tini \
     && apt-get clean && rm -rf /var/lib/apt/lists \
     && mkdir -p /home/app/.aspnet/DataProtection-Keys \
     && chmod 700 /home/app/.aspnet/DataProtection-Keys \
@@ -26,8 +26,9 @@ COPY --from=build /out/api/ /app/api/
 COPY --from=build /out/ui/ /app/ui/
 COPY --from=build /out/react/ /app/react/
 COPY release-info.json /app/release-info.json
-WORKDIR /app/ui
-ENV ASPNETCORE_HTTP_PORTS=8080 HOME=/home/app DJTRACKS_RELEASE_INFO=/app/release-info.json
-EXPOSE 8080
+COPY deploy/supervisor.py /app/supervisor.py
+WORKDIR /app
+ENV HOME=/home/app DJTRACKS_RELEASE_INFO=/app/release-info.json
+EXPOSE 8080 8081
 USER $APP_UID
-CMD ["dotnet", "DjTracks.UI.dll"]
+ENTRYPOINT ["/usr/bin/tini", "--", "python3", "/app/supervisor.py"]

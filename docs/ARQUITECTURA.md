@@ -586,21 +586,23 @@ con fechas UTC explícitas y sin acciones nuevas sobre audio, cola o playlists.
 
 ## 11. Despliegue Docker en Ubuntu (F6.1)
 
-`compose.yml` construye `api` y `ui` con sus Dockerfiles independientes.
-Como alternativa preparada y pendiente de validación, `compose.ghcr.yml`
-usa una imagen multietapa común .NET 10 para `api`, `ui` y `react`, seleccionando
-proceso y directorio de trabajo. Publica Blazor en 5050 y React en 5051 por
-defecto; ambos puertos son configurables.
+`compose.yml` construye una imagen multietapa común .NET 10 y
+`compose.ghcr.yml` usa la imagen publicada equivalente. Un único contenedor
+`app` ejecuta API, Blazor y React con Tini y un supervisor; si un proceso
+termina inesperadamente, los demás se detienen y el contenedor falla.
+Blazor escucha en 8080 y React en 8081, publicados en 5050 y 5051 por defecto.
+La API escucha exclusivamente en `127.0.0.1:8082`; solo PostgreSQL está en
+otro contenedor. Los dos puertos del host son configurables.
 `db` sigue usando PostgreSQL 17. El workflow
 publica para `linux/amd64` el commit mergeado de cada PR y conserva versión,
 revisión y resumen en los metadatos OCI. El mismo `release-info.json` se copia
 en la imagen y lo leen ambos hosts UI localmente; las novedades se presentan
 como texto. Sin metadatos de imagen, el desarrollo se identifica explícitamente.
-Los nombres `api` y `db` se resuelven únicamente dentro de Docker:
-`ApiBaseUrl=http://api:8080/` y conexión de estadísticas a `db`.
+El supervisor fija `ApiBaseUrl=http://127.0.0.1:8082/` en ambas interfaces;
+solo `db` se resuelve en la red Docker para la conexión de estadísticas.
 La BD es nueva e independiente de la utilizada en desarrollo en el NAS.
 La migración de F5.1 se aplica mediante el servicio de arranque existente;
-Compose espera a que PostgreSQL esté disponible antes de iniciar la API.
+Compose espera a que PostgreSQL esté disponible antes de iniciar `app`.
 
 El audio es la única petición de streaming ejecutada directamente por el
 navegador; tags, carátulas, onda y tracklist se solicitan desde Blazor Server.
@@ -699,8 +701,8 @@ Compose interpola las cuatro rutas del host de `.env` en bind mounts y pasa
 a la API destinos internos fijos mediante `Paths__*`. No se copia ni lee
 `.env` dentro del proceso. No se usa `env_file` para inyectar otras variables.
 
-No hay recarga en caliente: reiniciar API en VS o recrearla con
-`docker compose up -d api`. El índice se construye de nuevo al arrancar.
+No hay recarga en caliente: reiniciar API en VS o recrear el contenedor con
+`docker compose up -d app`. El índice se construye de nuevo al arrancar.
 Se retiran GET/PUT `/api/settings`, sus validadores y el formulario de rutas.
 `/settings` conserva temas y diagnóstico PostgreSQL sin leer rutas por HTTP.
 El viejo `App_Data/settings.json` se ignora, sin fallback ni borrado.
@@ -860,5 +862,5 @@ node_modules ni las fuentes TypeScript. `BuildReact=false` está reservado a
 una compilación previa del cliente, como el Dockerfile multietapa.
 Vite opcional (`npm run dev`, puerto `5173`) conserva el mismo proxy mediante
 el host. `npm run lint` y TypeScript estricto complementan la compilación .NET,
-sin generar tests. `compose.react.yml` añade el servicio opt-in, sin sustituir
+sin generar tests. Compose incluye React junto con Blazor en `app`, sin sustituir
 Blazor ni cambiar los montajes.

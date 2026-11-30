@@ -6,8 +6,8 @@ Tempus, desde la misma red local o VPN.
 
 Esta guía construye desde el código fuente. Para la alternativa preparada con
 una imagen GHCR y sin código en el servidor, consulta
-[DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md); `v1.0.0` está publicada y la
-validación real en Ubuntu está pendiente.
+[DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md). `v1.0.0` usa el despliegue
+anterior; el contenedor unificado aún no está publicado ni validado en Ubuntu.
 
 > Las revisiones de carátulas y playlists de Tempus fueron aceptadas
 > globalmente por el usuario. La compatibilidad con otros clientes depende
@@ -16,28 +16,19 @@ validación real en Ubuntu está pendiente.
 ## 1. Qué se pone en marcha
 
 ```text
-  Navegador                     Tempus u otro cliente Subsonic
-      |                                      |
-      | http://IP_DEL_SERVIDOR:5050           | misma dirección
-      +------------------+-------------------+
-                         v
-             +------------------------+
-             | ui: web y proxy        |  único puerto publicado
-             +-----------+------------+
-                         | /rest → Subsonic; audio → streaming
-                         v
-             +------------------------+       +------------------+
-             | api: DJ Tracks y       |------>| db: PostgreSQL   |
-             | servidor Subsonic      |       | estadísticas     |
+  Navegador y Tempus: IP_DEL_SERVIDOR:5050 (Blazor) o :5051 (React)
+                         |
+             +-----------v------------+       +------------------+
+             | app: Blazor + React    |------>| db: PostgreSQL   |
+             | y API en loopback      |       | estadísticas     |
              +-----------+------------+       +------------------+
                          |
               Bibliotecas y datos del servidor
 ```
 
-Compose inicia los tres servicios juntos: `ui`, `api` y `db`. **Subsonic
-forma parte de `api`**; no hay otro contenedor ni un servidor que arrancar por
-separado. La interfaz web y el cliente usan el puerto publicado por `ui`;
-la API y PostgreSQL permanecen en la red interna de Docker.
+Compose inicia `app` y `db`. **Subsonic forma parte de la API dentro de
+`app`**; no hay otro contenedor de aplicación. Ambas UI tienen su puerto
+publicado; la API solo escucha en loopback y PostgreSQL no publica puertos.
 
 > **Seguridad:** utilice únicamente LAN o VPN, restrinja el puerto a redes
 > confiables y no lo publique directamente en Internet. El despliegue no incluye
@@ -113,6 +104,7 @@ SESSIONS_PATH=/srv/music/Sessions
 REMEMBER_PATH=/srv/music/Remember
 DJ_TRACKS_DATA_PATH=/srv/dj-tracks-data
 UI_PORT=5050
+REACT_PORT=5051
 POSTGRES_PASSWORD=<contraseña-exclusiva-de-postgresql>
 SUBSONIC_USERNAME=<usuario-subsonic>
 SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
@@ -125,6 +117,7 @@ SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
 | `REMEMBER_PATH` | Carpeta raíz existente de Remember, con `Cortas` y `Largas`. |
 | `DJ_TRACKS_DATA_PATH` | Carpeta raíz existente, legible y escribible por UID 1654. |
 | `UI_PORT` | Puerto accesible desde la red; si se omite, `5050`. |
+| `REACT_PORT` | Puerto de React; si se omite, `5051`. |
 | `POSTGRES_PASSWORD` | Contraseña de la base nueva. Use 64 caracteres hexadecimales. |
 | `SUBSONIC_USERNAME` | Usuario exclusivo para los clientes Subsonic. |
 | `SUBSONIC_PASSWORD` | Contraseña exclusiva para Subsonic, distinta de la de PostgreSQL. |
@@ -146,6 +139,11 @@ para copiar M3U y marcas y adaptar las rutas relativas.
 
 Desde la raíz del proyecto:
 
+Si actualiza una instalación anterior con servicios `api`, `ui` o `react`,
+haga primero copias restaurables y ejecute `docker compose down` con el
+Compose anterior, **sin `-v`**. Después actualice los archivos: así no quedan
+contenedores antiguos ocupando puertos y se conservan los volúmenes.
+
 ```bash
 docker compose config --quiet
 docker compose up -d --build
@@ -153,15 +151,15 @@ docker compose ps
 ```
 
 El primer comando valida la configuración sin imprimir secretos. El segundo
-construye las imágenes e inicia la web, la API/Subsonic y PostgreSQL; la primera
-vez puede tardar varios minutos. El tercero muestra su estado: `db`, `api` y
-`ui` deben estar en ejecución y `db` debe aparecer saludable. Compruebe los
-errores con `docker compose logs --tail=100 api` o cambiando `api` por `ui`
-o `db`. Los logs pueden contener información sensible; revíselos antes de
+construye la imagen e inicia la aplicación y PostgreSQL; la primera
+vez puede tardar varios minutos. El tercero muestra su estado: `db` y
+`app` deben estar en ejecución y `db` debe aparecer saludable. Compruebe los
+errores con `docker compose logs --tail=100 app` o `db`.
+Los logs pueden contener información sensible; revíselos antes de
 compartirlos.
 
-Abra en el navegador `http://IP_DEL_SERVIDOR:5050`, sustituyendo IP y puerto
-por los reales. Debe aparecer DJ Tracks; entre en Tracks, Sessions y Remember
+Abra `http://IP_DEL_SERVIDOR:5050` (Blazor) y `http://IP_DEL_SERVIDOR:5051`
+(React), sustituyendo IP y puertos por los reales. Debe aparecer DJ Tracks; entre en Tracks, Sessions y Remember
 y reproduzca un MP3. En **Configuración → Probar conexión**, PostgreSQL debe
 responder y no mostrar migraciones pendientes.
 
@@ -208,14 +206,14 @@ admiten rangos arbitrarios ni `timeOffset` distinto de cero.
 
 ```bash
 docker compose ps                    # estado
-docker compose logs --tail=100 api   # diagnóstico de API/Subsonic
+docker compose logs --tail=100 app   # diagnóstico de API, UI y Subsonic
 docker compose stop                  # parar sin borrar contenedores ni datos
 docker compose start                 # iniciar contenedores existentes
 ```
 
 Después de cambiar rutas o credenciales Subsonic en `.env`, ejecute
-`docker compose up -d api` para recrear la API. Si cambia `UI_PORT`, ejecute
-`docker compose up -d ui` para recrear la UI. `docker compose restart` o
+`docker compose up -d app` para recrear el contenedor. Lo mismo al cambiar
+`UI_PORT` o `REACT_PORT`. `docker compose restart` o
 `start` no aplican cambios de configuración. Tras actualizar código, use
 `docker compose up -d --build`. No cambie `POSTGRES_PASSWORD` en una base ya
 creada como si actualizara su contraseña interna: requiere una operación
