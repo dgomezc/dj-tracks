@@ -7,16 +7,16 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
-- **Imagen única GHCR: integrada, publicación pendiente de validación**: PR
+- **Imagen única GHCR: publicada, pendiente de validación del usuario**: PR
   [#30](https://github.com/dgomezc/dj-tracks/pull/30) mergeado en `develop`.
   El 30/11/2026 el usuario pide «mezcla todo en la rama principal y finaliza
   las tareas»; se aclara el destino `develop` y el alcance GHCR. La
-  publicación y validación real de GHCR y Ubuntu permanecen pendientes.
-- **React por defecto en Compose GHCR: pendiente de validación e integración**:
+  La imagen `v1.0.0` se ha publicado; la validación en Ubuntu sigue pendiente.
+- **React por defecto en Compose GHCR: integrada y pendiente de validación**:
   el 30/11/2026 se solicita exponer también React; esta revisión inicia ambas
   interfaces con el Compose base; PR
   [#31](https://github.com/dgomezc/dj-tracks/pull/31) hacia `develop`.
-  No se ha autorizado su merge.
+  Mergeado en `develop` el 30/11/2026; no consta validación visual del usuario.
 - **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
   Integración en `develop` mediante el PR
   [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
@@ -76,9 +76,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 ## Imagen única GHCR: publicación y despliegue
 
 **Requisitos y pasos:** integrar primero los archivos y seguir
-`docs/DESPLIEGUE-GHCR.md`: habilitar Actions y permisos de paquetes, crear
-una etiqueta nueva sobre el código validado, revisar el job, hacer público el
-paquete y guardar su digest. En Ubuntu amd64 con Docker/Compose, obtener
+`docs/DESPLIEGUE-GHCR.md`. Para la versión publicada `v1.0.0`, en Ubuntu
+amd64 con Docker/Compose, obtener
 `compose.ghcr.yml` y `.env.example` de esa misma etiqueta; preparar `.env`,
 cuatro carpetas existentes y permisos UID 1654. Arrancar con
 `docker compose -f compose.ghcr.yml up -d` y abrir
@@ -118,7 +117,19 @@ En Docker Desktop, con datos sintéticos aislados y el Compose base: DB
 saludable, API y ambas UI activas como UID 1654; HTML y recursos de ambas UI,
 consulta de API desde React, audio Range 206 y ping Subsonic autenticado a
 través de ambas UI. No se ha comprobado interactividad visual, publicación en
-GitHub, descarga GHCR ni despliegue en Ubuntu.
+GitHub, descarga GHCR ni despliegue en Ubuntu en esa prueba local.
+
+**Publicación del 30/11/2026:** `v1.0.0` corresponde al merge
+`8a4279c72714e8ebc808e7ff85dfc9c2224ec9c2`. La
+[ejecución de Actions](https://github.com/dgomezc/dj-tracks/actions/runs/46482598543)
+terminó correctamente; informó de la obsolescencia de Node 20 en
+`actions/checkout@v4`, ejecutada por GitHub con Node 24. La imagen
+`ghcr.io/dgomezc/dj-tracks:v1.0.0` se descargó anónimamente con configuración
+Docker vacía; es `linux/amd64` y contiene la revisión anterior en su metadata.
+Digest: `sha256:b03fca352a1754a1b121524aac9b36e662f4e83154b652fdd64f3493b756c34a`.
+No se ha comprobado el ajuste exacto de visibilidad en la UI: la consulta
+autenticada de metadatos carecía de `read:packages`. La descarga anónima sí
+funcionó. No se ha desplegado en Ubuntu ni validado visualmente.
 ## F7.1 UI alternativa React
 
 **Estado:** aceptada y cerrada por petición del usuario del 30/11/2026, con

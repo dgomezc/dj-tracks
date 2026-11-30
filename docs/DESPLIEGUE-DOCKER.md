@@ -6,8 +6,8 @@ Tempus, desde la misma red local o VPN.
 
 Esta guía construye desde el código fuente. Para la alternativa preparada con
 una imagen GHCR y sin código en el servidor, consulta
-[DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md); su publicación y validación real
-están pendientes.
+[DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md); `v1.0.0` está publicada y la
+validación real en Ubuntu está pendiente.
 
 > Las revisiones de carátulas y playlists de Tempus fueron aceptadas
 > globalmente por el usuario. La compatibilidad con otros clientes depende

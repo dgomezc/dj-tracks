@@ -140,8 +140,8 @@ o recargar, sin sincronización en tiempo real.
 ## Despliegue con Docker en Ubuntu
 
 Para instalar **sin clonar ni compilar** usando la imagen de GHCR, consulta
-[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La publicación y
-validación de esa alternativa están pendientes. Su Compose inicia Blazor y
+[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La versión `v1.0.0`
+está publicada; la validación real en Ubuntu está pendiente. Su Compose inicia Blazor y
 React en los puertos 5050 y 5051 por defecto.
 
 La opción siguiente construye las imágenes localmente desde el código fuente.

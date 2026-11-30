@@ -8,8 +8,8 @@ se comunican por la red de Compose. Ambas UI mantienen el proxy de audio y
 Subsonic. La imagen incluye FFmpeg y ejecuta los procesos sin root, como UID
 1654. Las colas son independientes; los datos son compartidos.
 
-**Estado:** publicación y validación real pendientes. La etiqueta `v1.0.0` de
-los ejemplos es ilustrativa.
+**Estado:** `v1.0.0` está publicada y su descarga anónima se ha comprobado.
+La validación visual y el despliegue real en Ubuntu siguen pendientes.
 
 ## 1. Configurar GitHub Actions y GHCR
 
@@ -28,7 +28,8 @@ los ejemplos es ilustrativa.
    este repositorio acceso de escritura para Actions.
 4. Después de la primera publicación, abre el paquete `dj-tracks` en
    **GitHub → perfil → Packages → dj-tracks → Package settings**. En
-   **Danger Zone → Change visibility**, selecciona **Public** y confirma.
+   **Danger Zone → Change visibility**, si no es público, selecciona **Public**
+   y confirma.
    Los paquetes nuevos pueden ser privados; no supongas que la visibilidad
    del repositorio hace público el paquete. Comprueba el acceso anónimo desde
    un equipo sin sesión de GHCR. La publicación y el cambio de visibilidad son
@@ -37,7 +38,7 @@ los ejemplos es ilustrativa.
 Referencias: [publicar imágenes con Actions](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images)
 y [visibilidad y permisos de paquetes](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
 
-## 2. Primera publicación y versiones
+## 2. Publicación de versiones
 
 Una persona autorizada debe elegir una revisión validada que incluya estos
 archivos y una versión **nueva**. Por ejemplo, desde un clon de mantenimiento:
@@ -45,13 +46,13 @@ archivos y una versión **nueva**. Por ejemplo, desde un clon de mantenimiento:
 ```bash
 git switch develop
 git pull --ff-only origin develop
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 El push de una etiqueta nueva `vMAJOR.MINOR.PATCH`, opcionalmente con sufijo
-como `v1.0.0-rc.1`, inicia **Actions → Publicar imagen GHCR**. Revisa el log
-del job y confirma que se ha publicado `ghcr.io/dgomezc/dj-tracks:v1.0.0`.
+como `v1.0.1-rc.1`, inicia **Actions → Publicar imagen GHCR**. Revisa el log
+del job y confirma que se ha publicado `ghcr.io/dgomezc/dj-tracks:v1.0.1`.
 No se publica `latest`. El build usa el código de esa etiqueta y registra el
 commit en `org.opencontainers.image.revision`.
 
