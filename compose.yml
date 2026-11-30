@@ -16,7 +16,8 @@ services:
       retries: 12
     restart: unless-stopped
 
-  app:
+  dj-tracks:
+    container_name: dj-tracks
     build:
       context: .
       dockerfile: Dockerfile

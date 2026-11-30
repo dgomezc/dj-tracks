@@ -140,9 +140,9 @@ o recargar, sin sincronización en tiempo real.
 ## Despliegue con Docker en Ubuntu
 
 Para instalar **sin clonar ni compilar** usando la imagen de GHCR, consulta
-[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La versión `v1.0.0`
-publicada usa el despliegue antiguo: la nueva configuración de un único
-contenedor requiere una versión posterior aún pendiente de publicación.
+[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La versión `v1.0.1`
+incluye el contenedor unificado; su Compose lo llama `app`. Esta revisión
+cambia su nombre a `dj-tracks` y aún está pendiente de integración.
 
 La opción siguiente construye las imágenes localmente desde el código fuente.
 Para una guía paso a paso con conexión de clientes, consulte el tutorial
@@ -178,7 +178,7 @@ lectura y recorrido para UID 1654; `dj-tracks-data` necesita lectura/escritura.
    mostrar la migración inicial aplicada y ninguna pendiente.
 
 Compose crea una base PostgreSQL nueva, independiente de la de desarrollo,
-y ejecuta API y ambas UI en un solo contenedor `app`. Solo publica las UI;
+y ejecuta API y ambas UI en un solo contenedor `dj-tracks`. Solo publica las UI;
 la API escucha únicamente en el loopback del contenedor. Los volúmenes conservan estadísticas y claves de Blazor;
 M3U, marcas JSON y ondas se guardan bajo `DJ_TRACKS_DATA_PATH` del host.
 Haz copias de seguridad y no uses `docker compose down -v` si deseas conservar
@@ -187,7 +187,7 @@ los datos. Cambiar la contraseña de `.env` no la cambia en una base ya creada.
 Compose convierte `.env` en montajes y variables `Paths__*` de la API.
 La API ve `/music/Tracks`, `/music/Sessions`, `/music/Remember` y
 `/dj-tracks-data`, no las rutas del host. No lee `.env` ni `settings.json`.
-Después de editar `.env`, ejecuta `docker compose up -d app` para recrearla
+Después de editar `.env`, ejecuta `docker compose up -d dj-tracks` para recrearla
 con la nueva configuración; `docker compose restart` no actualiza su entorno.
 
 React está incluido por defecto; el antiguo override `compose.react.yml` se

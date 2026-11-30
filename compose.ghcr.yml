@@ -16,7 +16,8 @@ services:
       retries: 12
     restart: unless-stopped
 
-  app:
+  dj-tracks:
+    container_name: dj-tracks
     image: ${DJ_TRACKS_IMAGE:?Define DJ_TRACKS_IMAGE en .env}
     environment:
       ASPNETCORE_ENVIRONMENT: Production

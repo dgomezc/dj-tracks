@@ -29,8 +29,8 @@ th { background: #e7f1f8; } li { margin: .4rem 0; }
 <h1 id="despliegue-de-dj-tracks-con-docker-y-conexion-subsonic">Despliegue de DJ Tracks con Docker y conexión Subsonic</h1>
 <p>Esta guía construye desde código fuente. Para la alternativa preparada con
 una imagen GHCR sin código en el servidor, consulta <a href="DESPLIEGUE-GHCR.md">DESPLIEGUE-GHCR.md</a>;
-<code>v1.0.0</code> usa el despliegue anterior; el contenedor unificado aún no
-está publicado ni validado en Ubuntu.</p>
+<code>v1.0.0</code> usa el despliegue anterior; el contenedor unificado está
+publicado en <code>v1.0.1</code> pero no se ha validado en Ubuntu.</p>
 <p>Este tutorial describe una instalación en <strong>Ubuntu Server</strong> con Docker Compose.
 Permite abrir DJ Tracks en un navegador y conectar un cliente Subsonic, como
 Tempus, desde la misma red local o VPN.</p>
@@ -43,14 +43,14 @@ las funciones que soliciten.</p>
 <pre><code class="language-text">  Navegador y Tempus: IP_DEL_SERVIDOR:5050 (Blazor) o :5051 (React)
                          |
              +-----------v------------+       +------------------+
-             | app: Blazor + React    |------&gt;| dj-tracks_db     |
+             | dj-tracks: ambas UI    |------&gt;| dj-tracks_db     |
              | y API en loopback      |       | estadísticas     |
              +-----------+------------+       +------------------+
                          |
               Bibliotecas y datos del servidor
 </code></pre>
-<p>Compose inicia <code>app</code> y <code>dj-tracks_db</code>. <strong>Subsonic forma parte de
-la API dentro de <code>app</code></strong>; no hay otro contenedor de aplicación.
+<p>Compose inicia <code>dj-tracks</code> y <code>dj-tracks_db</code>. <strong>Subsonic forma parte de
+la API dentro de <code>dj-tracks</code></strong>; no hay otro contenedor de aplicación.
 Ambas UI tienen su puerto publicado; la API solo escucha en loopback y
 PostgreSQL no publica puertos.</p>
 <blockquote>
@@ -191,8 +191,8 @@ docker compose ps
 <p>El primer comando valida la configuración sin imprimir secretos. El segundo
 construye la imagen e inicia la aplicación y PostgreSQL; la primera
 vez puede tardar varios minutos. El tercero muestra su estado: <code>dj-tracks_db</code> y
-<code>app</code> deben estar en ejecución y <code>dj-tracks_db</code> debe aparecer saludable. Compruebe los
-errores con <code>docker compose logs --tail=100 app</code> o <code>dj-tracks_db</code>.
+<code>dj-tracks</code> deben estar en ejecución y <code>dj-tracks_db</code> debe aparecer saludable. Compruebe los
+errores con <code>docker compose logs --tail=100 dj-tracks</code> o <code>dj-tracks_db</code>.
 Los logs pueden contener información sensible; revíselos antes de
 compartirlos.</p>
 <p>Abra <code>http://IP_DEL_SERVIDOR:5050</code> (Blazor) y
@@ -261,12 +261,12 @@ desplazamiento puede no funcionar con audio transcodificado porque no se
 admiten rangos arbitrarios ni <code>timeOffset</code> distinto de cero.</p>
 <h2 id="operacion-y-problemas-frecuentes">6. Operación y problemas frecuentes</h2>
 <pre><code class="language-bash">docker compose ps                    # estado
-docker compose logs --tail=100 app   # diagnóstico de API, UI y Subsonic
+docker compose logs --tail=100 dj-tracks   # diagnóstico de API, UI y Subsonic
 docker compose stop                  # parar sin borrar contenedores ni datos
 docker compose start                 # iniciar contenedores existentes
 </code></pre>
 <p>Después de cambiar rutas o credenciales Subsonic en <code>.env</code>, ejecute
-<code>docker compose up -d app</code> para recrear el contenedor. Lo mismo al
+<code>docker compose up -d dj-tracks</code> para recrear el contenedor. Lo mismo al
 cambiar <code>UI_PORT</code> o <code>REACT_PORT</code>. <code>docker compose restart</code> o
 <code>start</code> no aplican cambios de configuración. Tras actualizar código, use
 <code>docker compose up -d --build</code>. No cambie <code>POSTGRES_PASSWORD</code> en una base ya
