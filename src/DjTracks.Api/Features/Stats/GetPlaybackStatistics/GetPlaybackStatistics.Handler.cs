@@ -7,11 +7,11 @@ using Microsoft.EntityFrameworkCore;
 namespace DjTracks.Api.Features.Stats.GetPlaybackStatistics;
 
 public sealed class GetPlaybackStatisticsHandler(StatisticsDbContext database,
-    IConfiguration configuration, ILogger<GetPlaybackStatisticsHandler> logger)
+    StatisticsConnection connection, ILogger<GetPlaybackStatisticsHandler> logger)
 {
     public async Task<Result<PlaybackStatistics>> HandleAsync(GetPlaybackStatisticsRequest request, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(configuration.GetConnectionString("Statistics")))
+        if (!connection.IsConfigured)
             return new AppError(ErrorKind.Unavailable, "Estadísticas no configuradas.",
                 "Configura la conexión a PostgreSQL y compruébala desde Configuración.");
 

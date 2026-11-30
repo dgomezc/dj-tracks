@@ -7,7 +7,13 @@ public sealed class StatisticsDbContextFactory : IDesignTimeDbContextFactory<Sta
 {
     public StatisticsDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Statistics")
+        var connection = StatisticsConnection.Create(
+            Environment.GetEnvironmentVariable("StatisticsDatabase__Host"),
+            Environment.GetEnvironmentVariable("StatisticsDatabase__Database"),
+            Environment.GetEnvironmentVariable("StatisticsDatabase__Username"),
+            Environment.GetEnvironmentVariable("StatisticsDatabase__Password"),
+            Environment.GetEnvironmentVariable("ConnectionStrings__Statistics"));
+        var connectionString = connection.ConnectionString
             ?? "Host=localhost;Database=djtracks;Username=postgres";
         var options = new DbContextOptionsBuilder<StatisticsDbContext>()
             .UseNpgsql(connectionString)

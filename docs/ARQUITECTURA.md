@@ -530,6 +530,11 @@ sin bloquear el inicio del reproductor.
 La conexión se configura fuera del repositorio como `ConnectionStrings:Statistics`
 en user-secrets o entorno. En Desarrollo el proyecto API usa el ID de secrets
 `dj-tracks-api-local`. No se guarda la cadena de conexión en `appsettings`.
+Como alternativa, `StatisticsDatabase:Host`, `Database`, `Username` y
+`Password` configuran los cuatro componentes y Npgsql construye la cadena;
+si se especifica uno, son obligatorios todos y sustituyen a la cadena anterior.
+Una configuración parcial falla al iniciar sin mostrar credenciales. EF en
+tiempo de diseño utiliza los mismos parámetros mediante variables de entorno.
 
 El slice `Stats/TestStatisticsConnection` expone `GET /api/stats/connection`, sin
 parámetros ni credenciales del cliente. Abre la conexión configurada en la API y lee
@@ -588,7 +593,7 @@ con fechas UTC explícitas y sin acciones nuevas sobre audio, cola o playlists.
 
 `compose.yml` construye una imagen multietapa común .NET 10 y
 `compose.ghcr.yml` usa la imagen publicada equivalente. Un único contenedor
-`app` ejecuta API, Blazor y React con Tini y un supervisor; si un proceso
+`dj-tracks` ejecuta API, Blazor y React con Tini y un supervisor; si un proceso
 termina inesperadamente, los demás se detienen y el contenedor falla.
 Blazor escucha en 8080 y React en 8081, publicados en 5050 y 5051 por defecto.
 La API escucha exclusivamente en `127.0.0.1:8082`; solo PostgreSQL está en
@@ -602,7 +607,7 @@ El supervisor fija `ApiBaseUrl=http://127.0.0.1:8082/` en ambas interfaces;
 solo `dj-tracks_db` se resuelve en la red Docker para la conexión de estadísticas.
 La BD es nueva e independiente de la utilizada en desarrollo en el NAS.
 La migración de F5.1 se aplica mediante el servicio de arranque existente;
-Compose espera a que PostgreSQL esté disponible antes de iniciar `app`.
+Compose espera a que PostgreSQL esté disponible antes de iniciar `dj-tracks`.
 
 El audio es la única petición de streaming ejecutada directamente por el
 navegador; tags, carátulas, onda y tracklist se solicitan desde Blazor Server.
@@ -702,7 +707,7 @@ a la API destinos internos fijos mediante `Paths__*`. No se copia ni lee
 `.env` dentro del proceso. No se usa `env_file` para inyectar otras variables.
 
 No hay recarga en caliente: reiniciar API en VS o recrear el contenedor con
-`docker compose up -d app`. El índice se construye de nuevo al arrancar.
+`docker compose up -d dj-tracks`. El índice se construye de nuevo al arrancar.
 Se retiran GET/PUT `/api/settings`, sus validadores y el formulario de rutas.
 `/settings` conserva temas y diagnóstico PostgreSQL sin leer rutas por HTTP.
 El viejo `App_Data/settings.json` se ignora, sin fallback ni borrado.
@@ -862,5 +867,5 @@ node_modules ni las fuentes TypeScript. `BuildReact=false` está reservado a
 una compilación previa del cliente, como el Dockerfile multietapa.
 Vite opcional (`npm run dev`, puerto `5173`) conserva el mismo proxy mediante
 el host. `npm run lint` y TypeScript estricto complementan la compilación .NET,
-sin generar tests. Compose incluye React junto con Blazor en `app`, sin sustituir
+sin generar tests. Compose incluye React junto con Blazor en `dj-tracks`, sin sustituir
 Blazor ni cambiar los montajes.
