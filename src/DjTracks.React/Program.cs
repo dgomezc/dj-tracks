@@ -17,9 +17,11 @@ builder.Services.AddReverseProxy().LoadFromMemory(
     [new ClusterConfig { ClusterId = "api", Destinations = new Dictionary<string, DestinationConfig>
         { ["api"] = new() { Address = apiAddress } } }]);
 builder.Services.AddProblemDetails();
+builder.Services.AddSingleton(ReleaseInfo.Load());
 
 var app = builder.Build();
 app.UseExceptionHandler();
+app.MapGet("/release-info", (ReleaseInfo info) => Results.Ok(info));
 app.MapArtworkEndpoint();
 app.MapReverseProxy();
 app.UseDefaultFiles();

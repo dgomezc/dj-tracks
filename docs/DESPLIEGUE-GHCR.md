@@ -1,15 +1,18 @@
 # Publicación y despliegue con GHCR
 
-Esta alternativa usa **una imagen** `ghcr.io/dgomezc/dj-tracks` para
-contenedores independientes `ui`, `react` y `api`.
-PostgreSQL permanece separado. Está preparada para `linux/amd64`, no para
-servidores ARM. Blazor y React publican un puerto cada uno; la API y PostgreSQL
-se comunican por la red de Compose. Ambas UI mantienen el proxy de audio y
-Subsonic. La imagen incluye FFmpeg y ejecuta los procesos sin root, como UID
-1654. Las colas son independientes; los datos son compartidos.
+La imagen `ghcr.io/dgomezc/dj-tracks` ejecuta **API, Blazor y React juntos
+en un único contenedor `app`**. PostgreSQL permanece en un contenedor separado.
+Está preparada para `linux/amd64`, no para ARM. Blazor y React publican un
+puerto cada uno; la API solo escucha en el loopback del contenedor. Ambas UI
+mantienen los proxies de audio y Subsonic. FFmpeg y los tres procesos funcionan
+sin root, como UID 1654. Las colas son independientes; los datos se comparten.
+Tini recoge procesos huérfanos y el supervisor detiene los demás procesos y
+termina el contenedor si uno falla; Compose puede reiniciarlo.
 
-**Estado:** publicación y validación real pendientes. La etiqueta `v1.0.0` de
-los ejemplos es ilustrativa.
+**Estado:** `v1.0.0` está publicada, pero corresponde al despliegue anterior
+de tres contenedores de aplicación. **No funciona con este Compose unificado**:
+se necesita una versión posterior que incluya esta revisión, aún no publicada.
+La validación visual y el despliegue real en Ubuntu siguen pendientes.
 
 ## 1. Configurar GitHub Actions y GHCR
 
@@ -18,9 +21,9 @@ los ejemplos es ilustrativa.
    existe en esa rama. Verifica que la revisión que se va a etiquetar también
    contiene el Dockerfile y este workflow.
 2. En **Settings → Actions → General**, habilita Actions y permite las
-   acciones utilizadas por el repositorio. El workflow pide únicamente
-   `contents: read` y `packages: write`. Revisa las políticas de la cuenta u
-   organización si impiden esos permisos o la publicación.
+   acciones utilizadas. El workflow automático pide `contents: write`,
+   `packages: write` y `pull-requests: write`. La comprobación de resumen usa
+   solo `contents: read`. Revisa las políticas que impidan esos permisos.
 3. Actions autentica en `ghcr.io` con el `GITHUB_TOKEN` automático del propio
    job: **no hay que crear un secreto ni un PAT**. La etiqueta OCI `source`
    vincula el paquete al repositorio. Si el paquete ya existía sin estar
@@ -28,7 +31,8 @@ los ejemplos es ilustrativa.
    este repositorio acceso de escritura para Actions.
 4. Después de la primera publicación, abre el paquete `dj-tracks` en
    **GitHub → perfil → Packages → dj-tracks → Package settings**. En
-   **Danger Zone → Change visibility**, selecciona **Public** y confirma.
+   **Danger Zone → Change visibility**, si no es público, selecciona **Public**
+   y confirma.
    Los paquetes nuevos pueden ser privados; no supongas que la visibilidad
    del repositorio hace público el paquete. Comprueba el acceso anónimo desde
    un equipo sin sesión de GHCR. La publicación y el cambio de visibilidad son
@@ -37,33 +41,57 @@ los ejemplos es ilustrativa.
 Referencias: [publicar imágenes con Actions](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images)
 y [visibilidad y permisos de paquetes](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
 
-## 2. Primera publicación y versiones
+## 2. Publicación de versiones
 
-Una persona autorizada debe elegir una revisión validada que incluya estos
-archivos y una versión **nueva**. Por ejemplo, desde un clon de mantenimiento:
+Cada PR mergeado en `develop`, también si solo modifica documentación o
+configuración, debe contener `## Resumen de cambios` con texto no vacío
+(máximo 4000 bytes). La plantilla lo incluye y el workflow **Comprobar resumen
+del PR / Resumen de cambios** lo comprueba antes del merge. Una vez integrada
+esta automatización, configura esa comprobación como obligatoria en una regla
+de protección de `develop`; no se ha activado automáticamente. Sin protección,
+GitHub permite mergear aunque falle.
 
-```bash
-git switch develop
-git pull --ff-only origin develop
-git tag v1.0.0
-git push origin v1.0.0
-```
+El workflow **Publicar versión del PR** asigna la siguiente versión estable
+incrementando PATCH, guarda la asignación y el resumen en la etiqueta Git
+anotada y construye exactamente el commit del merge. Publica imagen, GitHub
+Release, comentario en el PR y resumen del job. El resumen también se
+incluye en metadatos de la imagen y en «Acerca de / Novedades» de ambas UI;
+se presenta como texto, no como HTML de GitHub. No se consulta GitHub al abrir
+la aplicación. En desarrollo aparece explícitamente «Desarrollo».
 
-El push de una etiqueta nueva `vMAJOR.MINOR.PATCH`, opcionalmente con sufijo
-como `v1.0.0-rc.1`, inicia **Actions → Publicar imagen GHCR**. Revisa el log
-del job y confirma que se ha publicado `ghcr.io/dgomezc/dj-tracks:v1.0.0`.
-No se publica `latest`. El build usa el código de esa etiqueta y registra el
-commit en `org.opencontainers.image.revision`.
+Los trabajos de publicación se serializan con la cola de GitHub Actions;
+GitHub admite hasta 100 ejecuciones pendientes y no garantiza su orden. Una
+reconciliación programada cada 30 minutos solicita de nuevo los PR posteriores
+a la integración de esta automatización que no tengan asignación, imagen, Release
+o comentario coincidente. No verifica el contenido de una imagen existente
+salvo al reintentar la publicación. Los fallos de permisos, Actions deshabilitado, programaciones
+retrasadas o un resumen inválido requieren intervención; revisa Actions.
+También puedes abrir **Actions → Publicar versión del PR → Run workflow**,
+introducir el número del PR y revisar el resultado. La misma asignación se
+recupera de la etiqueta;
+si ya existe una imagen se comprueba su revisión y resumen y no se sobrescribe.
+No se mueve ninguna etiqueta. No debe borrarse ni editarse la etiqueta
+anotada: es el registro de recuperación. Si faltaba resumen, corrige el cuerpo
+del PR y vuelve a ejecutar; después de asignar versión se conserva el resumen
+original aunque se edite el PR. Una publicación incompleta debe revisarse antes
+de reintentar: etiqueta, imagen, Release y comentario son pasos independientes.
 
-Opcionalmente, **Actions → Publicar imagen GHCR → Run workflow** admite el
-nombre de una etiqueta Git existente en el campo `version`; selecciona una
-ref que contenga el workflow. El código construido es el de esa etiqueta, no
-el de la rama elegida en el selector. Una etiqueta inexistente o con formato
-inválido falla. Esto permite recuperar una primera publicación fallida.
+No se confía en que una etiqueta creada con `GITHUB_TOKEN` lance otro workflow:
+la imagen se publica en la misma ejecución. Los trabajos usan el código ya
+mergeado, que debe ser revisado antes de autorizar su ejecución con permisos de
+publicación. No se ejecuta código de PR no mergeados con esos permisos.
+
+### Publicación manual de etiquetas antiguas
+
+**Actions → Publicar imagen GHCR → Run workflow** permite publicar una
+etiqueta Git antigua existente que todavía no tenga imagen; rechaza imágenes
+existentes y etiquetas reservadas para un PR automático. Para recuperar un PR
+usa el workflow anterior. No se publica `latest`; el commit se registra en
+`org.opencontainers.image.revision`. `v1.0.0` ya está publicada.
 
 **No muevas ni reutilices etiquetas Git o de imagen publicadas.** GHCR permite
-sobrescribir etiquetas: el workflow rechaza un push que modifique una etiqueta,
-pero una ejecución manual podría volver a publicar una etiqueta existente y
+sobrescribir etiquetas: los workflows comprueban que no exista la imagen antes
+de publicarla, pero no impiden modificaciones realizadas fuera de ellos y
 las imágenes base pueden cambiar. Para identificar de forma inmutable una
 publicación, anota su digest `sha256` desde el resultado de Actions o Packages
 y úsalo en Compose. Protege las etiquetas Git con las reglas disponibles en el
@@ -79,14 +107,16 @@ público y las cuatro carpetas existentes descritas en
 Sessions, Remember y datos. Monta previamente cualquier NAS. UID 1654 necesita
 lectura y recorrido de música y lectura/escritura en datos.
 
-Crea un directorio dedicado y obtiene **ambos archivos de la misma etiqueta
-Git** que la imagen, sustituyendo `v1.0.0` por la versión publicada:
+Crea un directorio dedicado y obtiene **ambos archivos de una misma etiqueta
+Git posterior a v1.0.0** que ya incluya esta revisión. Sustituye
+`VERSION_PUBLICADA` por su nombre real, por ejemplo `v1.0.1` solo si existe:
 
 ```bash
 mkdir -p ~/dj-tracks
 cd ~/dj-tracks
-curl -fL -o compose.ghcr.yml https://raw.githubusercontent.com/dgomezc/dj-tracks/v1.0.0/compose.ghcr.yml
-curl -fL -o .env.example https://raw.githubusercontent.com/dgomezc/dj-tracks/v1.0.0/.env.example
+VERSION=VERSION_PUBLICADA
+curl -fL -o compose.ghcr.yml "https://raw.githubusercontent.com/dgomezc/dj-tracks/$VERSION/compose.ghcr.yml"
+curl -fL -o .env.example "https://raw.githubusercontent.com/dgomezc/dj-tracks/$VERSION/.env.example"
 cp -n .env.example .env
 chmod 600 .env
 nano .env
@@ -98,7 +128,7 @@ un `.env` existente. El servidor no necesita el repositorio, SDK ni código
 fuente. Ajusta:
 
 ```dotenv
-DJ_TRACKS_IMAGE=ghcr.io/dgomezc/dj-tracks:v1.0.0
+DJ_TRACKS_IMAGE=ghcr.io/dgomezc/dj-tracks:VERSION_PUBLICADA
 TRACKS_PATH=/srv/music/Tracks
 SESSIONS_PATH=/srv/music/Sessions
 REMEMBER_PATH=/srv/music/Remember
@@ -123,14 +153,48 @@ docker compose -f compose.ghcr.yml up -d
 docker compose -f compose.ghcr.yml ps
 ```
 
-`db` debe estar saludable y `api`, `ui` y `react` en ejecución. Abre
+`dj-tracks_db` debe estar saludable y `app` en ejecución. Abre
 `http://IP_DEL_SERVIDOR:5050` para Blazor y `http://IP_DEL_SERVIDOR:5051`
 para React, o los puertos elegidos en `UI_PORT` y `REACT_PORT`: explora las
 tres bibliotecas, reproduce y comprueba la interactividad en ambas; en
 Configuración usa **Probar conexión**. Desde Tempus usa una de esas URL base
 y las credenciales Subsonic. Verifica reproducción, carátulas y playlists.
-Los logs se consultan con `docker compose -f compose.ghcr.yml logs --tail=100 api`
-o cambiando `api` por `ui` o `react`; pueden contener datos sensibles.
+Los logs se consultan con `docker compose -f compose.ghcr.yml logs --tail=100 app`
+o `dj-tracks_db`; pueden contener datos sensibles.
+
+El supervisor configura los puertos **internos** 8080 (Blazor), 8081 (React)
+y `127.0.0.1:8082` (API); no es necesario configurar `ApiBaseUrl` ni las
+rutas YARP. `UI_PORT` y `REACT_PORT` cambian solo los puertos del host.
+El puerto de la API no es accesible desde otros contenedores. Las variables
+`Paths__*`, `ConnectionStrings__Statistics` y `Subsonic__*` son configuradas
+por Compose para la aplicación.
+
+Para arrancar la imagen sin Compose para la aplicación, mantén PostgreSQL
+disponible en la red Docker y configura las mismas rutas y variables. Por
+ejemplo, con `dj-tracks_db` ya saludable en la red creada por el Compose anterior y sin
+`app` ocupando los puertos:
+
+```bash
+docker compose -f compose.ghcr.yml stop app
+set -a; . ./.env; set +a
+docker run -d --name dj-tracks-manual --network dj-tracks_default \
+  -p "${UI_PORT:-5050}:8080" -p "${REACT_PORT:-5051}:8081" \
+  -e ASPNETCORE_ENVIRONMENT=Production \
+  -e "ConnectionStrings__Statistics=Host=dj-tracks_db;Database=djtracks;Username=djtracks;Password=$POSTGRES_PASSWORD" \
+  -e "Subsonic__Username=$SUBSONIC_USERNAME" -e "Subsonic__Password=$SUBSONIC_PASSWORD" \
+  -e Paths__Tracks=/music/Tracks -e Paths__Sessions=/music/Sessions \
+  -e Paths__Remember=/music/Remember -e Paths__Data=/dj-tracks-data \
+  --mount "type=bind,src=$TRACKS_PATH,dst=/music/Tracks,readonly" \
+  --mount "type=bind,src=$SESSIONS_PATH,dst=/music/Sessions,readonly" \
+  --mount "type=bind,src=$REMEMBER_PATH,dst=/music/Remember,readonly" \
+  --mount "type=bind,src=$DJ_TRACKS_DATA_PATH,dst=/dj-tracks-data" \
+  --mount type=volume,src=dj-tracks_ui-keys,dst=/home/app/.aspnet/DataProtection-Keys \
+  "$DJ_TRACKS_IMAGE"
+```
+
+`.env` debe contener valores válidos también como variables de shell para ese
+ejemplo. No ejecutes simultáneamente ambos contenedores. Para volver a Compose,
+detén y elimina únicamente `dj-tracks-manual`, y arranca `app` con Compose.
 
 La web y el resto de la API no tienen autenticación ni TLS. No publiques el
 puertos en Internet; limita el acceso a LAN/VPN. La autenticación Subsonic no
@@ -143,17 +207,21 @@ de `.env`, `DJ_TRACKS_DATA_PATH`, las bibliotecas si corresponde, la base de
 estadísticas y el volumen `dj-tracks_ui-keys`. Guarda el digest anterior y la
 versión anterior de `compose.ghcr.yml`. Protege la copia: incluye secretos y
 claves. Por ejemplo, en el directorio de despliegue y con espacio suficiente:
+estos comandos corresponden al Compose unificado. Si aún utilizas el Compose
+de `v1.0.0`, sustituye `stop app` por `stop ui react api`,
+`exec -T dj-tracks_db` por `exec -T db` y `start app` por
+`start api ui react` mientras uses esos archivos antiguos.
 
 ```bash
 export DJ_TRACKS_BACKUP_IMAGE=ghcr.io/dgomezc/dj-tracks@sha256:<digest-real>
 mkdir -m 700 backup
-docker compose -f compose.ghcr.yml stop ui react api
-docker compose -f compose.ghcr.yml exec -T db pg_dump -U djtracks djtracks > backup/statistics.sql
+docker compose -f compose.ghcr.yml stop app
+docker compose -f compose.ghcr.yml exec -T dj-tracks_db pg_dump -U djtracks djtracks > backup/statistics.sql
 cp -p .env compose.ghcr.yml backup/
 sudo tar -C /srv -czf "$PWD/backup/dj-tracks-data.tar.gz" dj-tracks-data
 docker run --rm --user 0 -v dj-tracks_ui-keys:/source:ro -v "$PWD/backup:/backup" \
   --entrypoint tar "$DJ_TRACKS_BACKUP_IMAGE" -C /source -czf /backup/ui-keys.tar.gz .
-docker compose -f compose.ghcr.yml start api ui react
+docker compose -f compose.ghcr.yml start app
 ```
 
 El ejemplo de `tar` usa `/srv/dj-tracks-data`: adáptalo a tu ruta real.
@@ -167,6 +235,11 @@ de restauración ensayado; no sobrescribas datos actuales sin conservarlos.
 Para actualizar, obtiene de la nueva etiqueta el `compose.ghcr.yml`
 correspondiente, conservando el anterior y `.env`; cambia solo
 `DJ_TRACKS_IMAGE` al nuevo tag o digest y ejecuta:
+
+Si actualizas desde `v1.0.0`, tras verificar las copias ejecuta primero
+`docker compose -f compose.ghcr.yml down` **con el Compose antiguo**, sin
+`-v`, para retirar los tres contenedores anteriores. Después reemplaza el
+archivo por el de la nueva versión y continúa; los volúmenes se conservan.
 
 ```bash
 docker compose -f compose.ghcr.yml config --quiet

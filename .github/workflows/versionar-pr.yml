@@ -1,0 +1,85 @@
+name: Publicar versión del PR
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Número del PR mergeado que se quiere recuperar
+        required: true
+        type: string
+  schedule:
+    - cron: '17,47 * * * *'
+
+concurrency:
+  group: dj-tracks-publicacion
+  queue: max
+
+permissions:
+  contents: write
+  packages: write
+  pull-requests: write
+
+jobs:
+  reconciliar:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      - name: Obtener automatización confiable
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Recuperar PR pendientes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/recuperar.mjs
+
+  publicar:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolver PR mergeado
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "Número de PR inválido." >&2; exit 1; }
+          gh api "repos/dgomezc/dj-tracks/pulls/$PR_NUMBER" > "$RUNNER_TEMP/pr.json"
+          jq -e '.merged == true and .base.ref == "develop" and (.merge_commit_sha | type == "string")' "$RUNNER_TEMP/pr.json" > /dev/null
+          sha=$(jq -r '.merge_commit_sha' "$RUNNER_TEMP/pr.json")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Obtener automatización confiable
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: automation
+          persist-credentials: false
+      - name: Obtener código exacto del merge
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          path: source
+          fetch-depth: 0
+      - name: Acceder a GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Asignar versión y publicar
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: node ../automation/.github/scripts/publicar.mjs

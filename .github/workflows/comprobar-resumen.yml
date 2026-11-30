@@ -1,0 +1,22 @@
+name: Comprobar resumen del PR
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  resumen:
+    name: Resumen de cambios
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener comprobación de la base confiable
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Comprobar resumen
+        run: node .github/scripts/resumen.mjs

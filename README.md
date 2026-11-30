@@ -140,9 +140,9 @@ o recargar, sin sincronización en tiempo real.
 ## Despliegue con Docker en Ubuntu
 
 Para instalar **sin clonar ni compilar** usando la imagen de GHCR, consulta
-[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La publicación y
-validación de esa alternativa están pendientes. Su Compose inicia Blazor y
-React en los puertos 5050 y 5051 por defecto.
+[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La versión `v1.0.0`
+publicada usa el despliegue antiguo: la nueva configuración de un único
+contenedor requiere una versión posterior aún pendiente de publicación.
 
 La opción siguiente construye las imágenes localmente desde el código fuente.
 Para una guía paso a paso con conexión de clientes, consulte el tutorial
@@ -163,7 +163,7 @@ lectura y recorrido para UID 1654; `dj-tracks-data` necesita lectura/escritura.
 
    Edita `.env`: indica `TRACKS_PATH`, `SESSIONS_PATH`, `REMEMBER_PATH` y
    `DJ_TRACKS_DATA_PATH` con las cuatro rutas absolutas **del host**. Pega los
-   64 caracteres generados en `POSTGRES_PASSWORD` y ajusta `UI_PORT` si es
+   64 caracteres generados en `POSTGRES_PASSWORD` y ajusta `UI_PORT` y `REACT_PORT` si es
    necesario. No compartas ni subas `.env`.
 2. Construye y arranca los servicios:
 
@@ -173,12 +173,13 @@ lectura y recorrido para UID 1654; `dj-tracks-data` necesita lectura/escritura.
    docker compose ps
    ```
 
-3. Abre `http://IP_DEL_SERVIDOR:5050` desde la LAN/VPN: las bibliotecas ya
-   están configuradas. En `/settings`, pulsa **Probar conexión**: debe
+3. Abre `http://IP_DEL_SERVIDOR:5050` (Blazor) o `:5051` (React) desde
+   la LAN/VPN: las bibliotecas ya están configuradas. En Configuración, pulsa **Probar conexión**: debe
    mostrar la migración inicial aplicada y ninguna pendiente.
 
 Compose crea una base PostgreSQL nueva, independiente de la de desarrollo,
-y publica solo la UI. Los volúmenes conservan estadísticas y claves de Blazor;
+y ejecuta API y ambas UI en un solo contenedor `app`. Solo publica las UI;
+la API escucha únicamente en el loopback del contenedor. Los volúmenes conservan estadísticas y claves de Blazor;
 M3U, marcas JSON y ondas se guardan bajo `DJ_TRACKS_DATA_PATH` del host.
 Haz copias de seguridad y no uses `docker compose down -v` si deseas conservar
 los datos. Cambiar la contraseña de `.env` no la cambia en una base ya creada.
@@ -186,19 +187,11 @@ los datos. Cambiar la contraseña de `.env` no la cambia en una base ya creada.
 Compose convierte `.env` en montajes y variables `Paths__*` de la API.
 La API ve `/music/Tracks`, `/music/Sessions`, `/music/Remember` y
 `/dj-tracks-data`, no las rutas del host. No lee `.env` ni `settings.json`.
-Después de editar `.env`, ejecuta `docker compose up -d api` para recrearla
+Después de editar `.env`, ejecuta `docker compose up -d app` para recrearla
 con la nueva configuración; `docker compose restart` no actualiza su entorno.
 
-Para añadir React sin quitar Blazor, usa el override opcional:
-
-```bash
-docker compose -f compose.yml -f compose.react.yml config --quiet
-docker compose -f compose.yml -f compose.react.yml up -d --build
-```
-
-React queda en `http://IP_DEL_SERVIDOR:5051` (`REACT_PORT` opcional); Blazor
-continúa en `5050`. Ambas usan los mismos servicios API/BD y montajes; el
-Dockerfile React compila con Node y publica con .NET 10, ejecutándose sin root.
+React está incluido por defecto; el antiguo override `compose.react.yml` se
+ha retirado. Ambas interfaces usan la misma API y montajes.
 A diferencia del proxy Blazor, React expone las operaciones `/api` necesarias
 para una SPA, incluidas las escrituras. **Solo LAN/VPN**: no añade autenticación
 ni convierte esas rutas en seguras para Internet.

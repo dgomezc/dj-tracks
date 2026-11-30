@@ -13,6 +13,7 @@ import { PlaylistCatalog } from './features/playlists/playlist-catalog'
 import { PlaylistsPage } from './features/playlists/playlists-page'
 import { useTheme } from './features/settings/theme-context'
 import { SettingsPage } from './features/settings/settings-page'
+import { AboutPage } from './features/settings/about-page'
 
 export default function App() {
   const [queueOpen, setQueueOpen] = useState(false)
@@ -20,11 +21,11 @@ export default function App() {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   const links = [['/', 'Inicio'], ['/tracks', 'Tracks'], ['/sessions', 'Sessions'], ['/remember', 'Remember'],
-    ['/playlists', 'Playlists'], ['/settings', 'Configuración']]
+    ['/playlists', 'Playlists'], ['/settings', 'Configuración'], ['/acerca', 'Acerca de']]
   useEffect(() => {
     const title = pathname.startsWith('/playlists/') ? 'Playlist' :
       ({ '/': 'Inicio', '/tracks': 'Tracks', '/sessions': 'Sessions', '/remember': 'Remember',
-        '/playlists': 'Playlists', '/settings': 'Configuración' }[pathname] ?? 'No encontrado')
+        '/playlists': 'Playlists', '/settings': 'Configuración', '/acerca': 'Acerca de' }[pathname] ?? 'No encontrado')
     document.title = `${title} - DJ Tracks`
     main.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="/playlists" element={<PlaylistsPage />} />
           <Route path="/playlists/:id" element={<PlaylistsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/acerca" element={<AboutPage />} />
           <Route path="*" element={<><h1>Página no encontrada</h1><Link className="text-primary underline" to="/">Volver a Inicio</Link></>} />
         </Routes>
       </main>

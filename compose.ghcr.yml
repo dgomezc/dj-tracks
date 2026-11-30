@@ -1,7 +1,7 @@
 name: dj-tracks
 
 services:
-  db:
+  dj-tracks_db:
     image: postgres:17-bookworm
     environment:
       POSTGRES_DB: djtracks
@@ -16,20 +16,22 @@ services:
       retries: 12
     restart: unless-stopped
 
-  api:
+  app:
     image: ${DJ_TRACKS_IMAGE:?Define DJ_TRACKS_IMAGE en .env}
-    working_dir: /app/api
-    command: ["dotnet", "DjTracks.Api.dll"]
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Statistics: Host=db;Database=djtracks;Username=djtracks;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      ConnectionStrings__Statistics: Host=dj-tracks_db;Database=djtracks;Username=djtracks;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       Subsonic__Username: ${SUBSONIC_USERNAME:-}
       Subsonic__Password: ${SUBSONIC_PASSWORD:-}
       Paths__Tracks: /music/Tracks
       Paths__Sessions: /music/Sessions
       Paths__Remember: /music/Remember
       Paths__Data: /dj-tracks-data
+    ports:
+      - "${UI_PORT:-5050}:8080"
+      - "${REACT_PORT:-5051}:8081"
     volumes:
+      - ui-keys:/home/app/.aspnet/DataProtection-Keys
       - type: bind
         source: ${TRACKS_PATH:?Define TRACKS_PATH en .env}
         target: /music/Tracks
@@ -54,46 +56,8 @@ services:
         bind:
           create_host_path: false
     depends_on:
-      db:
+      dj-tracks_db:
         condition: service_healthy
-    restart: unless-stopped
-
-  ui:
-    image: ${DJ_TRACKS_IMAGE:?Define DJ_TRACKS_IMAGE en .env}
-    working_dir: /app/ui
-    command: ["dotnet", "DjTracks.UI.dll"]
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ApiBaseUrl: http://api:8080/
-      StreamingProxy__Enabled: "true"
-      ReverseProxy__Routes__streaming__ClusterId: api
-      ReverseProxy__Routes__streaming__Match__Path: /api/streaming/{**path}
-      ReverseProxy__Routes__streaming__Match__Methods__0: GET
-      ReverseProxy__Routes__subsonic__ClusterId: api
-      ReverseProxy__Routes__subsonic__Match__Path: /rest/{**path}
-      ReverseProxy__Routes__subsonic__Match__Methods__0: GET
-      ReverseProxy__Clusters__api__Destinations__api__Address: http://api:8080/
-    ports:
-      - "${UI_PORT:-5050}:8080"
-    volumes:
-      - ui-keys:/home/app/.aspnet/DataProtection-Keys
-    depends_on:
-      api:
-        condition: service_started
-    restart: unless-stopped
-
-  react:
-    image: ${DJ_TRACKS_IMAGE:?Define DJ_TRACKS_IMAGE en .env}
-    working_dir: /app/react
-    command: ["dotnet", "DjTracks.React.dll"]
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ApiBaseUrl: http://api:8080/
-    ports:
-      - "${REACT_PORT:-5051}:8080"
-    depends_on:
-      api:
-        condition: service_started
     restart: unless-stopped
 
 volumes:
