@@ -325,8 +325,10 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   Perfil VS **DJ Tracks (Api + React)**; `npm run dev` opcional en `5173`.
   Build y publish integrados, Node 24+ solo para desarrollo/compilación.
   Override Docker opt-in `compose.react.yml`, sin cambiar el despliegue Blazor.
-  **Estado:** implementada y pendiente de validación del usuario; sin merge
-  autorizado. Checklist y comprobaciones en `VALIDACIONES.md`.
+  **Estado:** aceptada y cerrada por petición del usuario del 30/11/2026,
+  con autorización expresa de integración en `develop` mediante el PR #29.
+  Aceptación global, sin desglose de pruebas manuales. Checklist,
+  comprobaciones y limitaciones conservadas en `VALIDACIONES.md`.
 
 ## Aclaraciones confirmadas
 

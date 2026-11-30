@@ -7,13 +7,15 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
-- **F7.1 UI alternativa React: implementada, pendiente de validación**.
-  Rama `fase/f7-1-ui-react` desde `develop`, con el PR #28 mergeado.
-  PR [#29](https://github.com/dgomezc/dj-tracks/pull/29) abierto hacia
-  `develop`, listo para revisión; **sin autorización de merge**.
-  Petición expresa del usuario para implementar toda la UI alternativa en
-  esta rama, conservando Blazor. Ver requisitos y checklist en la sección
-  F7.1 inferior. No se avanza a otra fase ni se considera validada por compilar.
+- **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
+  Integración en `develop` mediante el PR
+  [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
+  `fase/f7-1-ui-react`, conservando Blazor.
+  El 30/11/2026 el usuario indica «ok, mezcla todo en la rama principal y no
+  dejes nada a medias y concluye tu trabajo.»: aceptación global y
+  autorización expresa de merge y cierre, sin desglose de pruebas manuales.
+  Se conservan la checklist, la evidencia y las limitaciones inferiores;
+  no se atribuyen al usuario comprobaciones individuales no confirmadas.
 - **Catálogo de playlists de Tempus: aceptado y merge autorizado**.
   Rama `fix/playlists-tempus`, desde `develop` con el PR #27 integrado;
   PR [#28](https://github.com/dgomezc/dj-tracks/pull/28) hacia `develop`.
@@ -63,9 +65,12 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## F7.1 UI alternativa React
 
-**Estado:** pendiente de confirmación del usuario. La implementación conserva
-Blazor; las colas son independientes por pestaña/UI, pero playlists, marcas,
-caché de ondas y estadísticas se comparten mediante la API existente.
+**Estado:** aceptada y cerrada por petición del usuario del 30/11/2026, con
+autorización expresa de integración en `develop` mediante el PR #29.
+La aceptación es global, sin resultados individuales de pruebas manuales.
+La implementación conserva Blazor; las colas son independientes por pestaña/UI,
+pero playlists, marcas, caché de ondas y estadísticas se comparten mediante
+la API existente.
 
 **Arranque:** Visual Studio 2026, .NET 10, Node.js 24 LTS o posterior en
 `PATH` al abrir VS, y FFmpeg en la API (`PATH` o `Waveform:BinaryFolder`).
@@ -82,7 +87,9 @@ Preparar **copias** de MP3 con/sin tags y portada, un MP3 dañado, más de cinco
 archivos por listado y una sesión con TXT, líneas duplicadas y líneas vacías.
 Usar copia de Data para no alterar playlists ni marcas reales.
 
-**Checklist pendiente del usuario** (también en el PR y la entrega):
+**Checklist de la entrega** (también en el PR): aceptada globalmente por el
+usuario el 30/11/2026. Las casillas conservan las comprobaciones propuestas,
+sin atribuir resultados individuales que el usuario no ha detallado.
 
 - [ ] **Bibliotecas:** recorrer Tracks y sus filtros, Sessions y Remember
   Cortas/Largas con más de cinco MP3: aparecen todos; nombres primero,

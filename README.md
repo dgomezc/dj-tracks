@@ -130,8 +130,9 @@ TypeScript estricto y genera la SPA. No hay tests generados.
 
 La organización y los límites de los componentes se explican en
 [Arquitectura, UI React](docs/ARQUITECTURA.md#15-ui-alternativa-react-f71).
-La fase F7.1 está implementada, **pendiente de validación del usuario**;
-consulta su [checklist](docs/VALIDACIONES.md#f71-ui-alternativa-react).
+La fase F7.1 está **aceptada y cerrada por petición del usuario** del
+30/11/2026, con autorización de integración en `develop` mediante el PR #29.
+Consulta su [checklist y limitaciones](docs/VALIDACIONES.md#f71-ui-alternativa-react).
 Las colas son independientes por pestaña/interfaz y se pierden al recargar.
 Los datos persistentes sí son comunes; los cambios externos se ven al abrir
 o recargar, sin sincronización en tiempo real.
