@@ -18,6 +18,7 @@ genéricos, sin clientes HTTP intermedios ni clases de errores por feature.
 | `DjTracks.Infrastructure` | Ficheros, tags, rutas, onda y EF Core | Domain | TagLibSharp, FFMpegCore, Logging.Abstractions |
 | `DjTracks.Api` | Minimal API en vertical slices | Domain, Infrastructure | FluentValidation (+ DependencyInjectionExtensions) |
 | `DjTracks.UI` | Blazor Server + Blazor Blueprint; llama a la API por HTTP | Domain | BlazorBlueprint.Components, BlazorBlueprint.Icons.Lucide |
+| `DjTracks.React` | Host ASP.NET/YARP y SPA React/TypeScript alternativa | Domain; fuentes compartidas de miniaturas de UI | React, Vite, Tailwind, shadcn/Radix, Lucide, React Router |
 
 La UI **nunca** referencia Infrastructure ni la API: solo se comunica por HTTP.
 
@@ -751,3 +752,105 @@ aceptada globalmente por el usuario el 30/11/2026 con autorización de merge,
 sin detalle de pruebas individuales ni de la versión del cliente.
 Ver instrucciones concretas en `README.md`; no hay migración automática ni
 formatos nuevos de persistencia.
+
+## 15. UI alternativa React (F7.1)
+
+`DjTracks.React` mantiene Blazor intacto. Es una SPA React/TypeScript estricto
+con Vite, Tailwind CSS y primitivas shadcn sobre Radix; iconos Lucide y
+navegación con React Router. No necesita SSR, Next.js ni servidor Node en
+ejecución. No se han añadido casos de uso ni cambios en la API.
+
+```text
+src/DjTracks.React/
+├─ Program.cs                         estáticos, fallback SPA, proxies y miniaturas
+├─ DjTracks.React.csproj              restauración npm, build y publish
+└─ ClientApp/src/
+   ├─ App.tsx                         layout y rutas; reproductor fuera de Routes
+   ├─ components/                     feedback, IconButton, MultiSelect, Artwork
+   │  └─ ui/                          primitivas shadcn: button, dialog, sheet…
+   ├─ lib/                            HTTP, contratos, URLs, formatos, useResource
+   └─ features/
+      ├─ library/                     páginas, tabla progresiva y filtros
+      ├─ player/                      reducer, audio, onda, ficha, cola y marcas
+      ├─ playlists/                   catálogo, diálogos, selector y detalle
+      ├─ dashboard/                   resúmenes y estadísticas
+      └─ settings/                    temas y diagnóstico PostgreSQL
+```
+
+### Estado y HTTP
+
+El estado local vive en el componente que lo necesita. Solo se comparten por
+contexto el reproductor, el catálogo/diálogos de playlists y el tema.
+`playerReducer` contiene las transiciones de cola, recorrido aleatorio y bucles,
+sin efectos ni llamadas de red. Las URLs canónicas de audio identifican archivos
+y evitan duplicados entre listados y playlists. No hay Redux, event bus,
+contenedores genéricos, capa de servicios por feature ni caché de consultas.
+
+Los componentes llaman `request`/`send` de `lib/api.ts`: `fetch` contra rutas
+del mismo origen, errores de red/JSON registrados y `ProblemDetails`
+convertido en `ApiError`, incluyendo los errores de validación.
+`useResource` cancela lecturas al cambiar URL/revisión o desmontar, y descarta
+respuestas atrasadas. Cada pantalla conserva estados de carga, vacío y error;
+no convierte un fallo en datos o contadores vacíos. Las escrituras muestran
+errores en su formulario/pantalla y actualizan explícitamente el catálogo.
+No hay polling, actualizaciones al recuperar foco ni reintentos invisibles.
+
+Las tres bibliotecas comparten `LibraryTable`: todos los nombres primero,
+metadatos en lotes de cuatro y miniaturas lazy independientes. La tabla se
+remonta con cada consulta; se cancelan los lotes anteriores. La ficha obtiene
+los tags activos pendientes aunque se abandone el listado y el reducer los
+completa sin reiniciar el audio.
+
+### Reproductor y persistencia
+
+Un único `<audio>` permanece fuera del árbol de rutas. `usePlayback` sincroniza
+sus eventos reales, volumen, mute, tiempos y errores. Cada selección tiene
+una generación que protege cambios y finales atrasados. Los metadatos,
+las playlists y las marcas no vuelven a asignar `src`. Las escuchas solo
+se envían una vez por selección, con UUID, tras 30 segundos efectivos;
+pausas conservan el acumulado, saltos no suman y un fallo de BD no para audio.
+
+`readWaveform` consume NDJSON incremental con `ReadableStream`, conserva líneas
+incompletas y cancela el lector al cambiar canción. `drawWaveform` dibuja
+canvas con escala DPR, ResizeObserver, colores del tema y animación ligada
+al audio; mantiene el RMS y realce fijo de Blazor, sin normalización por pista.
+No se descarga/decodifica el MP3 para dibujar ni se necesitan wavesurfer,
+Web Audio, music-metadata o ffmpeg.wasm. TagLibSharp, FFMpegCore, la caché y
+las comprobaciones de rutas siguen exclusivamente en el backend.
+
+TXT, marcas por texto exacto, duplicados/huérfanas y escrituras M3U usan los
+endpoints existentes. Cargar una playlist resuelve primero toda la respuesta:
+un error no incorpora un prefijo parcial a la cola. Las automáticas se
+resuelven al abrir/recargar/cargar; su regeneración no modifica audio ni cola.
+La cola es independiente por pestaña/UI y se pierde al recargar; datos
+persistentes y estadísticas son los mismos que Blazor.
+
+### Temas, host y desarrollo
+
+Se importa directamente `DjTracks.UI/wwwroot/theme.css`, sin duplicar los
+tokens. React aplica los mismos siete IDs, cookie `djt-theme` y clave
+`bb-theme`; sin preferencia de modo sigue el sistema. `theme-init.ts` establece
+el tema antes de montar React. No se sincronizan pestañas abiertas.
+Tailwind se configura en `index.css`; las reglas propias del layout se mantienen
+fuera de la capa base para que prevalezcan sobre utilidades, incluido el
+ajuste de navegación y reproductor en pantallas estrechas.
+
+El host sirve `ClientApp/dist`, también tras publicar, y aplica fallback a
+`index.html` para rutas de la SPA. YARP transmite `/api/{**path}` con todos
+los métodos y `/rest/{**path}` solo GET. Se enlazan las fuentes existentes
+`ArtworkEndpoint` y `HttpClientResultExtensions` para miniaturas, sin duplicar
+la transformación JSON → imagen ni introducir una dependencia de Blazor.
+No accede a Infrastructure, carpetas de música ni credenciales de PostgreSQL.
+El proxy completo es necesario para la SPA y **no añade autenticación**:
+se mantiene la restricción LAN/VPN.
+
+VS usa **DJ Tracks (Api + React)**: API `5247`, host `5051`.
+Node 24+ debe estar en PATH al abrir VS. El build restaura con `npm ci` cuando
+cambian manifiesto/lockfile o falta node_modules; después ejecuta
+`npm run build`. Publish incluye únicamente los assets generados, no
+node_modules ni las fuentes TypeScript. `BuildReact=false` está reservado a
+una compilación previa del cliente, como el Dockerfile multietapa.
+Vite opcional (`npm run dev`, puerto `5173`) conserva el mismo proxy mediante
+el host. `npm run lint` y TypeScript estricto complementan la compilación .NET,
+sin generar tests. `compose.react.yml` añade el servicio opt-in, sin sustituir
+Blazor ni cambiar los montajes.
