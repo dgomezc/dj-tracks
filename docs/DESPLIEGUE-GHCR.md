@@ -18,9 +18,9 @@ La validación visual y el despliegue real en Ubuntu siguen pendientes.
    existe en esa rama. Verifica que la revisión que se va a etiquetar también
    contiene el Dockerfile y este workflow.
 2. En **Settings → Actions → General**, habilita Actions y permite las
-   acciones utilizadas por el repositorio. El workflow pide únicamente
-   `contents: read` y `packages: write`. Revisa las políticas de la cuenta u
-   organización si impiden esos permisos o la publicación.
+   acciones utilizadas. El workflow automático pide `contents: write`,
+   `packages: write` y `pull-requests: write`. La comprobación de resumen usa
+   solo `contents: read`. Revisa las políticas que impidan esos permisos.
 3. Actions autentica en `ghcr.io` con el `GITHUB_TOKEN` automático del propio
    job: **no hay que crear un secreto ni un PAT**. La etiqueta OCI `source`
    vincula el paquete al repositorio. Si el paquete ya existía sin estar
@@ -40,31 +40,55 @@ y [visibilidad y permisos de paquetes](https://docs.github.com/en/packages/learn
 
 ## 2. Publicación de versiones
 
-Una persona autorizada debe elegir una revisión validada que incluya estos
-archivos y una versión **nueva**. Por ejemplo, desde un clon de mantenimiento:
+Cada PR mergeado en `develop`, también si solo modifica documentación o
+configuración, debe contener `## Resumen de cambios` con texto no vacío
+(máximo 4000 bytes). La plantilla lo incluye y el workflow **Comprobar resumen
+del PR / Resumen de cambios** lo comprueba antes del merge. Una vez integrada
+esta automatización, configura esa comprobación como obligatoria en una regla
+de protección de `develop`; no se ha activado automáticamente. Sin protección,
+GitHub permite mergear aunque falle.
 
-```bash
-git switch develop
-git pull --ff-only origin develop
-git tag v1.0.1
-git push origin v1.0.1
-```
+El workflow **Publicar versión del PR** asigna la siguiente versión estable
+incrementando PATCH, guarda la asignación y el resumen en la etiqueta Git
+anotada y construye exactamente el commit del merge. Publica imagen, GitHub
+Release, comentario en el PR y resumen del job. El resumen también se
+incluye en metadatos de la imagen y en «Acerca de / Novedades» de ambas UI;
+se presenta como texto, no como HTML de GitHub. No se consulta GitHub al abrir
+la aplicación. En desarrollo aparece explícitamente «Desarrollo».
 
-El push de una etiqueta nueva `vMAJOR.MINOR.PATCH`, opcionalmente con sufijo
-como `v1.0.1-rc.1`, inicia **Actions → Publicar imagen GHCR**. Revisa el log
-del job y confirma que se ha publicado `ghcr.io/dgomezc/dj-tracks:v1.0.1`.
-No se publica `latest`. El build usa el código de esa etiqueta y registra el
-commit en `org.opencontainers.image.revision`.
+Los trabajos de publicación se serializan con la cola de GitHub Actions;
+GitHub admite hasta 100 ejecuciones pendientes y no garantiza su orden. Una
+reconciliación programada cada 30 minutos solicita de nuevo los PR posteriores
+a la integración de esta automatización que no tengan asignación, imagen, Release
+o comentario coincidente. No verifica el contenido de una imagen existente
+salvo al reintentar la publicación. Los fallos de permisos, Actions deshabilitado, programaciones
+retrasadas o un resumen inválido requieren intervención; revisa Actions.
+También puedes abrir **Actions → Publicar versión del PR → Run workflow**,
+introducir el número del PR y revisar el resultado. La misma asignación se
+recupera de la etiqueta;
+si ya existe una imagen se comprueba su revisión y resumen y no se sobrescribe.
+No se mueve ninguna etiqueta. No debe borrarse ni editarse la etiqueta
+anotada: es el registro de recuperación. Si faltaba resumen, corrige el cuerpo
+del PR y vuelve a ejecutar; después de asignar versión se conserva el resumen
+original aunque se edite el PR. Una publicación incompleta debe revisarse antes
+de reintentar: etiqueta, imagen, Release y comentario son pasos independientes.
 
-Opcionalmente, **Actions → Publicar imagen GHCR → Run workflow** admite el
-nombre de una etiqueta Git existente en el campo `version`; selecciona una
-ref que contenga el workflow. El código construido es el de esa etiqueta, no
-el de la rama elegida en el selector. Una etiqueta inexistente o con formato
-inválido falla. Esto permite recuperar una primera publicación fallida.
+No se confía en que una etiqueta creada con `GITHUB_TOKEN` lance otro workflow:
+la imagen se publica en la misma ejecución. Los trabajos usan el código ya
+mergeado, que debe ser revisado antes de autorizar su ejecución con permisos de
+publicación. No se ejecuta código de PR no mergeados con esos permisos.
+
+### Publicación manual de etiquetas antiguas
+
+**Actions → Publicar imagen GHCR → Run workflow** permite publicar una
+etiqueta Git antigua existente que todavía no tenga imagen; rechaza imágenes
+existentes y etiquetas reservadas para un PR automático. Para recuperar un PR
+usa el workflow anterior. No se publica `latest`; el commit se registra en
+`org.opencontainers.image.revision`. `v1.0.0` ya está publicada.
 
 **No muevas ni reutilices etiquetas Git o de imagen publicadas.** GHCR permite
-sobrescribir etiquetas: el workflow rechaza un push que modifique una etiqueta,
-pero una ejecución manual podría volver a publicar una etiqueta existente y
+sobrescribir etiquetas: los workflows comprueban que no exista la imagen antes
+de publicarla, pero no impiden modificaciones realizadas fuera de ellos y
 las imágenes base pueden cambiar. Para identificar de forma inmutable una
 publicación, anota su digest `sha256` desde el resultado de Actions o Packages
 y úsalo en Compose. Protege las etiquetas Git con las reglas disponibles en el

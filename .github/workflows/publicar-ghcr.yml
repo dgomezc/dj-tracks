@@ -1,9 +1,6 @@
 name: Publicar imagen GHCR
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       version:
@@ -15,6 +12,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: dj-tracks-publicacion
+  queue: max
+
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -22,19 +23,11 @@ jobs:
       - name: Validar etiqueta
         id: version
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          CREATED: ${{ github.event.created }}
-          REF_NAME: ${{ github.ref_name }}
           INPUT_VERSION: ${{ inputs.version }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" == "push" ]]; then
-            [[ "$CREATED" == "true" ]] || { echo "No se publica una etiqueta modificada." >&2; exit 1; }
-            version="$REF_NAME"
-          else
-            version="$INPUT_VERSION"
-          fi
+          version="$INPUT_VERSION"
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]] \
             || { echo "Usa una versión como v1.2.3 o v1.2.3-rc.1." >&2; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -47,16 +40,9 @@ jobs:
 
       - name: Comprobar revisión
         id: revision
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           revision="$(git rev-parse HEAD)"
-          if [[ "$EVENT_NAME" == "push" && "$revision" != "$EVENT_SHA" ]]; then
-            echo "La etiqueta ya no apunta al commit del evento." >&2
-            exit 1
-          fi
           echo "sha=$revision" >> "$GITHUB_OUTPUT"
 
       - name: Acceder a GHCR
@@ -65,6 +51,27 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Rechazar versiones publicadas o reservadas para un PR
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(git cat-file -t "refs/tags/$VERSION")" == "tag" ]] &&
+             git cat-file tag "refs/tags/$VERSION" | grep -q '^dj-tracks-release-v1$'; then
+            echo "Esta versión pertenece a un PR; recupera el PR en el workflow automático." >&2
+            exit 1
+          fi
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:dgomezc/dj-tracks:pull" | jq -r '.token')
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+            "https://ghcr.io/v2/dgomezc/dj-tracks/manifests/$VERSION")
+          case "$status" in
+            404) ;;
+            200) echo "La imagen ya existe y no se sobrescribe." >&2; exit 1 ;;
+            *) echo "No se puede comprobar GHCR: HTTP $status." >&2; exit 1 ;;
+          esac
 
       - name: Construir y publicar
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7

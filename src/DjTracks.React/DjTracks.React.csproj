@@ -11,6 +11,7 @@
     <PackageReference Include="Yarp.ReverseProxy" Version="2.3.0" />
     <Compile Include="..\DjTracks.UI\Shared\ArtworkEndpoint.cs" Link="Shared\ArtworkEndpoint.cs" />
     <Compile Include="..\DjTracks.UI\Shared\HttpClientResultExtensions.cs" Link="Shared\HttpClientResultExtensions.cs" />
+    <Compile Include="..\DjTracks.UI\Shared\ReleaseInfo.cs" Link="Shared\ReleaseInfo.cs" />
     <Content Remove="ClientApp\**" />
     <None Include="ClientApp\**" Exclude="ClientApp\node_modules\**;ClientApp\dist\**" />
   </ItemGroup>

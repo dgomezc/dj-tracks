@@ -7,11 +7,16 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
+- **Versionado automático y novedades: pendiente de integración y validación.**
+  La publicación se prepara por PR mergeado en `develop`; la comprobación de
+  resumen solo será obligatoria si se configura la protección de la rama tras
+  integrar el workflow. No se ha creado una versión de prueba ni ejecutado el
+  workflow real.
 - **Imagen única GHCR: publicada, pendiente de validación del usuario**: PR
   [#30](https://github.com/dgomezc/dj-tracks/pull/30) mergeado en `develop`.
   El 30/11/2026 el usuario pide «mezcla todo en la rama principal y finaliza
   las tareas»; se aclara el destino `develop` y el alcance GHCR. La
-  La imagen `v1.0.0` se ha publicado; la validación en Ubuntu sigue pendiente.
+  imagen `v1.0.0` se ha publicado; la validación en Ubuntu sigue pendiente.
 - **React por defecto en Compose GHCR: integrada y pendiente de validación**:
   el 30/11/2026 se solicita exponer también React; esta revisión inicia ambas
   interfaces con el Compose base; PR
@@ -85,11 +90,15 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 
 **Pendiente del usuario:**
 
-- [ ] Publicación por etiqueta: job correcto, imagen `linux/amd64`, versión y
-  revisión de la etiqueta, paquete público descargable sin autenticación.
-- [ ] Ejecución manual con etiqueta Git existente, preferiblemente tras un
-  fallo de publicación; una versión inexistente o inválida falla. No mover ni
-  reutilizar etiquetas publicadas.
+- [ ] Tras integrar el workflow, configurar la protección de `develop` para
+  exigir «Resumen de cambios». Un PR con sección ausente o vacía debe fallar;
+  al corregirlo, el check debe pasar. No se ha configurado la protección.
+- [ ] Al mergear un PR con resumen, comprobar siguiente PATCH, Actions,
+  imagen `linux/amd64`, etiqueta, Release, comentario y mismo texto/revisión
+  en metadatos y en «Acerca de / Novedades» de ambas UI.
+- [ ] Reejecutar la publicación por número de PR: conserva versión y resumen,
+  no sobrescribe la imagen ni duplica el comentario. Probar un fallo parcial
+  controlado antes de la publicación y confirmar la recuperación.
 - [ ] Compose sin fuentes: `db` saludable, `api`, `ui` y `react` activos;
   puertos 5050 y 5051 publicados, API/BD sin puertos del host.
 - [ ] En ambas UI comprobar bibliotecas, carátulas, interactividad, audio,
@@ -100,6 +109,15 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Tras hacer copias restaurables, actualizar por digest y repetir las
   comprobaciones; ensayar rollback con datos compatibles en un entorno de
   prueba. Cambiar la imagen no revierte migraciones ni datos.
+
+**Comprobaciones locales de la automatización:** compilación completa de
+`DjTracks.slnx` con Node 24, lint de React e imagen Docker correctos. Compose
+expone únicamente 5050 y 5051 por defecto. Con metadatos sintéticos se
+comprobó el contenido escapado de Blazor y el JSON local de React, sin validar
+visualmente la SPA. Simulaciones aisladas comprobaron resumen obligatorio,
+fallo parcial, reintento sin reconstruir, resumen congelado y recuperación
+de imagen ausente. No sustituyen una ejecución real de Actions ni comprueban
+el registro o publicación reales de esta revisión.
 
 **Comprobaciones de la revisión original:** `dotnet build DjTracks.slnx` correcto con Node
 24 aislado; npm avisó de que ESLint 9 ya no tiene soporte. Ambos modelos

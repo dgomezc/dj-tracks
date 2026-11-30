@@ -1,0 +1,16 @@
+@page "/acerca"
+@inject DjTracks.UI.Shared.ReleaseInfo Info
+
+<PageTitle>Acerca de - DJ Tracks</PageTitle>
+<BbTypographyH2 Class="page-title">Acerca de / Novedades</BbTypographyH2>
+<p>Versión: @Info.Version</p>
+@if (Info.Revision is not null)
+{
+    <p>Revisión: <code>@Info.Revision</code></p>
+}
+@if (Info.Pr is not null)
+{
+    <p>Pull request: #@Info.Pr</p>
+}
+<h3>Resumen de cambios</h3>
+<p style="white-space: pre-wrap">@Info.Resumen</p>

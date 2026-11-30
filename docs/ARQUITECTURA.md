@@ -592,8 +592,11 @@ usa una imagen multietapa común .NET 10 para `api`, `ui` y `react`, seleccionan
 proceso y directorio de trabajo. Publica Blazor en 5050 y React en 5051 por
 defecto; ambos puertos son configurables.
 `db` sigue usando PostgreSQL 17. El workflow
-publica para `linux/amd64` a partir de una etiqueta Git y conserva la revisión
-en los metadatos OCI. Los nombres `api` y `db` se resuelven únicamente dentro de Docker:
+publica para `linux/amd64` el commit mergeado de cada PR y conserva versión,
+revisión y resumen en los metadatos OCI. El mismo `release-info.json` se copia
+en la imagen y lo leen ambos hosts UI localmente; las novedades se presentan
+como texto. Sin metadatos de imagen, el desarrollo se identifica explícitamente.
+Los nombres `api` y `db` se resuelven únicamente dentro de Docker:
 `ApiBaseUrl=http://api:8080/` y conexión de estadísticas a `db`.
 La BD es nueva e independiente de la utilizada en desarrollo en el NAS.
 La migración de F5.1 se aplica mediante el servicio de arranque existente;

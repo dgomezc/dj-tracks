@@ -269,8 +269,9 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   Alternativa GHCR preparada, pendiente de validación: una imagen linux/amd64
   para API, Blazor y React en contenedores separados; ambas UI publican
   sus puertos y API/BD permanecen internas;
-  publicación por etiqueta Git y ejecución manual con etiqueta existente,
-  sin compilar en el servidor.
+  cada PR mergeado en develop incrementa PATCH y publica imagen, Release y
+  comentario con su resumen obligatorio; ambas UI muestran versión y novedades
+  de la imagen sin consultar GitHub. Recuperación manual por número de PR.
 - **F6.2 (fase 2 del proyecto) Subsonic**: análisis de exponer API compatible para
   clientes Android. Decisiones del 15/11/2026 para una primera implementación:
   cliente [Tempus](https://github.com/eddyizm/tempus); exploración por carpetas

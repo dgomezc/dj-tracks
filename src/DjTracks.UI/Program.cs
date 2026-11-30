@@ -13,6 +13,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddBlazorBlueprintComponents();
 builder.Services.AddScoped<AudioPlayerState>();
 builder.Services.AddScoped<PlaylistChanges>();
+builder.Services.AddSingleton(ReleaseInfo.Load());
 builder.Services.AddHttpClient("Api", client =>
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!));
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
