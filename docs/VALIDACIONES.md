@@ -8,6 +8,7 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 ## Estado actual
 
 - **Versionado automático y novedades: pendiente de integración y validación.**
+  PR [#32](https://github.com/dgomezc/dj-tracks/pull/32) hacia `develop`.
   La publicación se prepara por PR mergeado en `develop`; la comprobación de
   resumen solo será obligatoria si se configura la protección de la rama tras
   integrar el workflow. No se ha creado una versión de prueba ni ejecutado el
