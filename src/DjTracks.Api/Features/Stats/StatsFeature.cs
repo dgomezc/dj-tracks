@@ -8,14 +8,20 @@ namespace DjTracks.Api.Features.Stats;
 
 public static class StatsFeature
 {
-    public static IServiceCollection AddStatsFeature(this IServiceCollection services)
+    public static IServiceCollection AddStatsFeature(this IServiceCollection services, IConfiguration configuration)
     {
+        var connection = StatisticsConnection.Create(
+            configuration["StatisticsDatabase:Host"],
+            configuration["StatisticsDatabase:Database"],
+            configuration["StatisticsDatabase:Username"],
+            configuration["StatisticsDatabase:Password"],
+            configuration.GetConnectionString("Statistics"));
+        services.AddSingleton(connection);
         services.AddDbContext<StatisticsDbContext>((provider, options) =>
         {
-            var connectionString = provider.GetRequiredService<IConfiguration>()
-                .GetConnectionString("Statistics");
-            if (!string.IsNullOrWhiteSpace(connectionString))
-                options.UseNpgsql(connectionString);
+            var settings = provider.GetRequiredService<StatisticsConnection>();
+            if (settings.IsConfigured)
+                options.UseNpgsql(settings.ConnectionString);
         });
         return services.AddScoped<RecordPlaybackHandler>()
             .AddScoped<GetPlaybackStatisticsHandler>()

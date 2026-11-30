@@ -106,6 +106,9 @@ REMEMBER_PATH=/srv/music/Remember
 DJ_TRACKS_DATA_PATH=/srv/dj-tracks-data
 UI_PORT=5050
 REACT_PORT=5051
+POSTGRES_HOST=dj-tracks_db
+POSTGRES_DB=djtracks
+POSTGRES_USER=djtracks
 POSTGRES_PASSWORD=<contraseña-exclusiva-de-postgresql>
 SUBSONIC_USERNAME=<usuario-subsonic>
 SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
@@ -119,6 +122,9 @@ SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
 | `DJ_TRACKS_DATA_PATH` | Carpeta raíz existente, legible y escribible por UID 1654. |
 | `UI_PORT` | Puerto accesible desde la red; si se omite, `5050`. |
 | `REACT_PORT` | Puerto de React; si se omite, `5051`. |
+| `POSTGRES_HOST` | Host accesible desde la aplicación; por defecto `dj-tracks_db`. |
+| `POSTGRES_DB` | Base nueva; por defecto `djtracks`. |
+| `POSTGRES_USER` | Usuario de la base nueva; por defecto `djtracks`. |
 | `POSTGRES_PASSWORD` | Contraseña de la base nueva. Use 64 caracteres hexadecimales. |
 | `SUBSONIC_USERNAME` | Usuario exclusivo para los clientes Subsonic. |
 | `SUBSONIC_PASSWORD` | Contraseña exclusiva para Subsonic, distinta de la de PostgreSQL. |
@@ -129,6 +135,11 @@ secretos; no los comparta ni los suba al repositorio. Los valores hexadecimales
 evitan problemas de interpretación de caracteres especiales de Compose. Si
 deja vacías las credenciales Subsonic, la web puede funcionar, pero las
 peticiones Subsonic autenticadas se rechazan.
+
+La aplicación construye la cadena a partir de los cuatro parámetros
+PostgreSQL. `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` también se
+usan para inicializar una base nueva: no cambian una base ya creada. Al
+actualizar, conserva los valores existentes o modifica primero PostgreSQL.
 
 La API creará `playlists`, `session-marks` y `tracks-waves` dentro de la raíz
 de datos. Si está migrando una instalación anterior, **no empiece con carpetas

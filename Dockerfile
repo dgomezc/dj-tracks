@@ -28,7 +28,8 @@ COPY --from=build /out/react/ /app/react/
 COPY release-info.json /app/release-info.json
 COPY deploy/supervisor.py /app/supervisor.py
 WORKDIR /app
-ENV HOME=/home/app DJTRACKS_RELEASE_INFO=/app/release-info.json
+ENV HOME=/home/app DJTRACKS_RELEASE_INFO=/app/release-info.json \
+    ASPNETCORE_ENVIRONMENT=Production DOTNET_ENVIRONMENT=Production
 EXPOSE 8080 8081
 USER $APP_UID
 ENTRYPOINT ["/usr/bin/tini", "--", "python3", "/app/supervisor.py"]

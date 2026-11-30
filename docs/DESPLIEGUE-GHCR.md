@@ -13,9 +13,9 @@ que utilice ese mismo nombre en el mismo servidor Docker.
 
 **Estado:** `v1.0.0` corresponde al despliegue anterior de tres contenedores.
 `v1.0.1` contiene la aplicación unificada, pero su Compose llama `app` al
-servicio. Esta revisión fija `dj-tracks` como nombre del servicio y del
-contenedor; está pendiente de integración. Hasta entonces usa el Compose de
-`v1.0.1` o adapta solamente el nombre en tu archivo local.
+servicio y configura una cadena de conexión. Esta revisión fija `dj-tracks`
+y separa los parámetros PostgreSQL; requiere una imagen posterior que incluya
+el código de esta revisión, aún pendiente de integración y publicación.
 La validación visual y el despliegue real en Ubuntu siguen pendientes.
 
 ## 1. Configurar GitHub Actions y GHCR
@@ -112,8 +112,8 @@ Sessions, Remember y datos. Monta previamente cualquier NAS. UID 1654 necesita
 lectura y recorrido de música y lectura/escritura en datos.
 
 Crea un directorio dedicado y obtiene **ambos archivos de una misma etiqueta
-Git posterior a v1.0.0** que ya incluya esta revisión. Sustituye
-`VERSION_PUBLICADA` por su nombre real, por ejemplo `v1.0.1` solo si existe:
+Git** que ya incluya esta revisión. Sustituye `VERSION_PUBLICADA` por su
+nombre real posterior a `v1.0.1`, una vez publicada:
 
 ```bash
 mkdir -p ~/dj-tracks
@@ -139,6 +139,9 @@ REMEMBER_PATH=/srv/music/Remember
 DJ_TRACKS_DATA_PATH=/srv/dj-tracks-data
 UI_PORT=5050
 REACT_PORT=5051
+POSTGRES_HOST=dj-tracks_db
+POSTGRES_DB=djtracks
+POSTGRES_USER=djtracks
 POSTGRES_PASSWORD=<contraseña-exclusiva-de-postgresql>
 SUBSONIC_USERNAME=<usuario-subsonic>
 SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
@@ -149,6 +152,11 @@ Sustituye los ejemplos por valores reales. Genera las contraseñas con
 puedes usar `DJ_TRACKS_IMAGE=ghcr.io/dgomezc/dj-tracks@sha256:<digest>` con
 el digest real de la publicación. Sin credenciales Subsonic, la web funciona
 pero se rechaza el acceso autenticado de clientes.
+Compose usa `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` tanto para
+inicializar PostgreSQL como para configurar la API; `POSTGRES_HOST` es el
+nombre interno del servicio. PostgreSQL solo usa estos valores para inicializar
+un volumen nuevo: cambiar `.env` no cambia una base ya creada. Conserva los
+valores existentes al actualizar o administra PostgreSQL primero.
 
 ```bash
 docker compose -f compose.ghcr.yml config --quiet
@@ -170,8 +178,15 @@ El supervisor configura los puertos **internos** 8080 (Blazor), 8081 (React)
 y `127.0.0.1:8082` (API); no es necesario configurar `ApiBaseUrl` ni las
 rutas YARP. `UI_PORT` y `REACT_PORT` cambian solo los puertos del host.
 El puerto de la API no es accesible desde otros contenedores. Las variables
-`Paths__*`, `ConnectionStrings__Statistics` y `Subsonic__*` son configuradas
-por Compose para la aplicación.
+`Paths__*`, `StatisticsDatabase__Host`, `StatisticsDatabase__Database`,
+`StatisticsDatabase__Username`, `StatisticsDatabase__Password` y `Subsonic__*`
+son configuradas por Compose. El código construye la cadena con Npgsql; la
+imagen ejecuta los tres procesos en Production sin configurar esa variable
+en Compose. Si se establece alguno de los cuatro valores `StatisticsDatabase`,
+los cuatro son obligatorios y tienen precedencia sobre
+`ConnectionStrings:Statistics`; una configuración incompleta impide el
+arranque sin mostrar credenciales. Si no se establece ninguno, se conserva
+`ConnectionStrings:Statistics` para Visual Studio y user-secrets.
 
 Para arrancar la imagen sin Compose para la aplicación, mantén PostgreSQL
 disponible en la red Docker y configura las mismas rutas y variables. Por
@@ -183,8 +198,10 @@ docker compose -f compose.ghcr.yml stop dj-tracks
 set -a; . ./.env; set +a
 docker run -d --name dj-tracks-manual --network dj-tracks_default \
   -p "${UI_PORT:-5050}:8080" -p "${REACT_PORT:-5051}:8081" \
-  -e ASPNETCORE_ENVIRONMENT=Production \
-  -e "ConnectionStrings__Statistics=Host=dj-tracks_db;Database=djtracks;Username=djtracks;Password=$POSTGRES_PASSWORD" \
+  -e "StatisticsDatabase__Host=$POSTGRES_HOST" \
+  -e "StatisticsDatabase__Database=$POSTGRES_DB" \
+  -e "StatisticsDatabase__Username=$POSTGRES_USER" \
+  -e "StatisticsDatabase__Password=$POSTGRES_PASSWORD" \
   -e "Subsonic__Username=$SUBSONIC_USERNAME" -e "Subsonic__Password=$SUBSONIC_PASSWORD" \
   -e Paths__Tracks=/music/Tracks -e Paths__Sessions=/music/Sessions \
   -e Paths__Remember=/music/Remember -e Paths__Data=/dj-tracks-data \
@@ -222,7 +239,7 @@ por `stop app` y `start app`, respectivamente.
 export DJ_TRACKS_BACKUP_IMAGE=ghcr.io/dgomezc/dj-tracks@sha256:<digest-real>
 mkdir -m 700 backup
 docker compose -f compose.ghcr.yml stop dj-tracks
-docker compose -f compose.ghcr.yml exec -T dj-tracks_db pg_dump -U djtracks djtracks > backup/statistics.sql
+docker compose -f compose.ghcr.yml exec -T dj-tracks_db sh -c 'exec pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup/statistics.sql
 cp -p .env compose.ghcr.yml backup/
 sudo tar -C /srv -czf "$PWD/backup/dj-tracks-data.tar.gz" dj-tracks-data
 docker run --rm --user 0 -v dj-tracks_ui-keys:/source:ro -v "$PWD/backup:/backup" \

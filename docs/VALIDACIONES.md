@@ -16,11 +16,17 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   resumen solo será obligatoria si se configura la protección de la rama.
   La publicación real de `v1.0.1` tuvo un fallo parcial y se recuperó
   mediante el workflow manual. Queda pendiente la validación del usuario.
-- **Nombre fijo del contenedor: pendiente de integración.** La revisión
-  renombra el servicio y contenedor de aplicación a `dj-tracks`; el Compose
-  de `v1.0.1` aún usa `app`. No se ha alterado la etiqueta publicada.
-  Los dos modelos Compose se han validado con el nombre explícito y
-  mantienen el volumen de estadísticas; la validación en servidor queda pendiente.
+- **Nombre fijo y conexión PostgreSQL por campos: pendientes de integración.**
+  PR [#33](https://github.com/dgomezc/dj-tracks/pull/33). La revisión
+  renombra el servicio y contenedor de aplicación a `dj-tracks` y separa los
+  cuatro campos de conexión; `v1.0.1` aún usa `app` y la cadena anterior.
+  Se necesita una imagen posterior para este Compose; no se ha alterado la
+  etiqueta publicada.
+  Los dos modelos Compose se han validado con el nombre explícito y mantienen
+  el volumen de estadísticas. Con PostgreSQL aislado se comprobó la conexión
+  granular con contraseña especial, migración y diagnóstico, compatibilidad
+  con la cadena anterior, prioridad de los campos, error seguro ante datos
+  parciales y entorno Production. La validación en servidor queda pendiente.
 - **Imagen única GHCR: publicada, pendiente de validación del usuario**: PR
   [#30](https://github.com/dgomezc/dj-tracks/pull/30) mergeado en `develop`.
   El 30/11/2026 el usuario pide «mezcla todo en la rama principal y finaliza
@@ -89,8 +95,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Imagen única GHCR: publicación y despliegue
 
-**Requisitos y pasos:** seguir `docs/DESPLIEGUE-GHCR.md`. La imagen
-`v1.0.1` ya existe; la revisión del nombre fijo aún no está integrada. En
+**Requisitos y pasos:** integrar esta revisión, esperar una imagen posterior
+a `v1.0.1` y seguir `docs/DESPLIEGUE-GHCR.md`. En
 Ubuntu amd64 con Docker/Compose, obtener `compose.ghcr.yml` y `.env.example`
 de esa misma etiqueta; preparar `.env`,
 cuatro carpetas existentes y permisos UID 1654. Arrancar con
@@ -111,6 +117,9 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Compose sin fuentes: `dj-tracks_db` saludable y un único contenedor `dj-tracks` activo;
   puertos 5050 y 5051 publicados, API/BD sin puertos del host. Comprobar que
   `dj-tracks` usa UID 1654 y que la API no acepta conexiones de otro contenedor.
+- [ ] Configurar `POSTGRES_HOST`, `POSTGRES_DB`, `POSTGRES_USER` y
+  `POSTGRES_PASSWORD`, conservar los valores de la base existente y comprobar
+  desde ambas interfaces que «Probar conexión» indica migraciones aplicadas.
 - [ ] En ambas UI comprobar bibliotecas, carátulas, interactividad, audio,
   seek y Subsonic; React comparte API y datos con Blazor.
 - [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,

@@ -142,7 +142,8 @@ o recargar, sin sincronización en tiempo real.
 Para instalar **sin clonar ni compilar** usando la imagen de GHCR, consulta
 [publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La versión `v1.0.1`
 incluye el contenedor unificado; su Compose lo llama `app`. Esta revisión
-cambia su nombre a `dj-tracks` y aún está pendiente de integración.
+cambia su nombre a `dj-tracks` y separa los parámetros PostgreSQL; requiere
+una imagen posterior y aún está pendiente de integración.
 
 La opción siguiente construye las imágenes localmente desde el código fuente.
 Para una guía paso a paso con conexión de clientes, consulte el tutorial
@@ -165,6 +166,8 @@ lectura y recorrido para UID 1654; `dj-tracks-data` necesita lectura/escritura.
    `DJ_TRACKS_DATA_PATH` con las cuatro rutas absolutas **del host**. Pega los
    64 caracteres generados en `POSTGRES_PASSWORD` y ajusta `UI_PORT` y `REACT_PORT` si es
    necesario. No compartas ni subas `.env`.
+   `POSTGRES_HOST`, `POSTGRES_DB` y `POSTGRES_USER` tienen valores de ejemplo;
+   la base y usuario deben corresponder al volumen existente.
 2. Construye y arranca los servicios:
 
    ```bash

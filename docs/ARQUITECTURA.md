@@ -530,6 +530,11 @@ sin bloquear el inicio del reproductor.
 La conexión se configura fuera del repositorio como `ConnectionStrings:Statistics`
 en user-secrets o entorno. En Desarrollo el proyecto API usa el ID de secrets
 `dj-tracks-api-local`. No se guarda la cadena de conexión en `appsettings`.
+Como alternativa, `StatisticsDatabase:Host`, `Database`, `Username` y
+`Password` configuran los cuatro componentes y Npgsql construye la cadena;
+si se especifica uno, son obligatorios todos y sustituyen a la cadena anterior.
+Una configuración parcial falla al iniciar sin mostrar credenciales. EF en
+tiempo de diseño utiliza los mismos parámetros mediante variables de entorno.
 
 El slice `Stats/TestStatisticsConnection` expone `GET /api/stats/connection`, sin
 parámetros ni credenciales del cliente. Abre la conexión configurada en la API y lee

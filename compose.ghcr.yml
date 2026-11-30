@@ -4,13 +4,13 @@ services:
   dj-tracks_db:
     image: postgres:17-bookworm
     environment:
-      POSTGRES_DB: djtracks
-      POSTGRES_USER: djtracks
+      POSTGRES_DB: ${POSTGRES_DB:-djtracks}
+      POSTGRES_USER: ${POSTGRES_USER:-djtracks}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
     volumes:
       - statistics:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U djtracks -d djtracks"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -20,8 +20,10 @@ services:
     container_name: dj-tracks
     image: ${DJ_TRACKS_IMAGE:?Define DJ_TRACKS_IMAGE en .env}
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Statistics: Host=dj-tracks_db;Database=djtracks;Username=djtracks;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      StatisticsDatabase__Host: ${POSTGRES_HOST:-dj-tracks_db}
+      StatisticsDatabase__Database: ${POSTGRES_DB:-djtracks}
+      StatisticsDatabase__Username: ${POSTGRES_USER:-djtracks}
+      StatisticsDatabase__Password: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       Subsonic__Username: ${SUBSONIC_USERNAME:-}
       Subsonic__Password: ${SUBSONIC_PASSWORD:-}
       Paths__Tracks: /music/Tracks

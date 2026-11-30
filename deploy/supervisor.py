@@ -18,6 +18,8 @@ def main():
     common = os.environ.copy()
     common.pop("ASPNETCORE_HTTP_PORTS", None)
     common.pop("ASPNETCORE_HTTPS_PORTS", None)
+    common["ASPNETCORE_ENVIRONMENT"] = "Production"
+    common["DOTNET_ENVIRONMENT"] = "Production"
     common["ApiBaseUrl"] = "http://127.0.0.1:8082/"
     ui = {
         "StreamingProxy__Enabled": "true",
