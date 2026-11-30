@@ -2,7 +2,7 @@ using DjTracks.Api.Shared;
 
 namespace DjTracks.Api.Features.Library.GetRemember;
 
-public sealed record GetRememberRequest(string? Category);
+public sealed record GetRememberRequest(string? Category, bool IncludeMetadata = true);
 
 public static class GetRememberEndpoint
 {

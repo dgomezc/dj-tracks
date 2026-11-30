@@ -13,5 +13,20 @@
         "DebugTarget": "http"
       }
     ]
+  },
+  {
+    "Name": "DJ Tracks (Api + React)",
+    "Projects": [
+      {
+        "Path": "src\\DjTracks.Api\\DjTracks.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "src\\DjTracks.React\\DjTracks.React.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
   }
 ]

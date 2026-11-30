@@ -55,6 +55,27 @@ public sealed class AudioPlayerState
         Changed?.Invoke();
     }
 
+    public void UpdateDetails(TrackFile details, string? sessionFolder = null, string? rememberCategory = null)
+    {
+        var changed = false;
+        for (var i = 0; i < _queue.Count; i++)
+        {
+            var item = _queue[i];
+            if (!item.Details.MetadataPending || item.Details.FileName != details.FileName
+                || item.Details.Year != details.Year || item.Details.Style != details.Style
+                || item.SessionFolder != sessionFolder || item.RememberCategory != rememberCategory)
+                continue;
+
+            var updated = item with { Details = details };
+            _queue[i] = updated;
+            if (Current?.Id == item.Id)
+                Current = updated;
+            changed = true;
+        }
+        if (changed)
+            Changed?.Invoke();
+    }
+
     public void PlayQueued(Guid id)
     {
         var track = _queue.Single(item => item.Id == id);

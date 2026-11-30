@@ -32,42 +32,10 @@
 else if (_listing is not null)
 {
     <h3 class="section-title">@_category · @_listing.Files.Length archivos MP3</h3>
-    <BbDataTable TData="TrackFile" Data="@_listing.Files" ShowToolbar="false" ShowPagination="false"
-                 AriaLabel="Archivos de Remember" Class="tracks-table">
-        <Columns>
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Carátula" Id="artwork">
-                <CellTemplate Context="file">
-                    <ArtworkThumbnail Library="remember" FileName="@file.FileName" Category="@_category" />
-                </CellTemplate>
-            </BbDataTableColumn>
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Fichero" Property="@(file => file.FileName)">
-                <CellTemplate Context="file">
-                    <div class="file-name">@file.FileName</div>
-                    @if (file.Warning is not null)
-                    {
-                        <div class="text-warning text-small" role="status">@file.Warning</div>
-                    }
-                </CellTemplate>
-            </BbDataTableColumn>
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Título" Property="@(file => Display(file.Title))" />
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Artista" Property="@(file => Display(string.Join(", ", file.Artists)))" />
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Álbum" Property="@(file => Display(file.Album))" />
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Duración" Property="@(file => Duration(file.DurationSeconds))" />
-            <BbDataTableColumn TData="TrackFile" TValue="string" Header="Reproducción / cola" Id="actions">
-                <CellTemplate Context="file">
-                    <div class="row-actions">
-                        <IconButton Label="Reproducir" Icon="play" Variant="ButtonVariant.Default"
-                                    AriaLabel="@($"Reproducir {file.FileName}")" OnClick="() => PlayRemember(file)" />
-                        <IconButton Label="Añadir a la cola" Icon="list-plus"
-                                    AriaLabel="@($"Añadir a la cola {file.FileName}")" OnClick="() => PlayRemember(file, enqueue: true)" />
-                        <IconButton Label="Añadir a playlist" Icon="list-music"
-                                    AriaLabel="@($"Añadir a playlist {file.FileName}")" OnClick="() => AddToPlaylistAsync(file)" />
-                    </div>
-                </CellTemplate>
-            </BbDataTableColumn>
-        </Columns>
-        <EmptyTemplate>No hay ficheros MP3 en esta categoría de Remember.</EmptyTemplate>
-    </BbDataTable>
+    <LibraryFileTable @key="_listing.Files" Files="@_listing.Files" Library="Remember" Category="@_category"
+                      AriaLabel="Archivos de Remember" EmptyMessage="No hay ficheros MP3 en esta categoría de Remember."
+                      OnPlay="@(file => PlayRemember(file))" OnEnqueue="@(file => PlayRemember(file, enqueue: true))"
+                      OnAddToPlaylist="AddToPlaylistAsync" />
     <BbTypographyMuted Class="page-note">
         Añadir no inicia ni interrumpe el audio. La ficha muestra la categoría de carpeta;
         la onda se carga progresivamente y la carátula se lee del MP3.

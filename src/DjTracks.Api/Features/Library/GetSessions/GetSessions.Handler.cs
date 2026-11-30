@@ -12,7 +12,7 @@ public sealed class GetSessionsHandler(PathSettings settings, SessionLibrary lib
     {
         try
         {
-            var result = library.Browse(settings.Sessions, request.Year, request.Session, ct);
+            var result = library.Browse(settings.Sessions, request.Year, request.Session, ct, request.IncludeMetadata);
             if (result.IsSuccess)
                 foreach (var file in result.Value.Files.Where(file => file.Warning is not null))
                     logger.LogWarning("No se pudieron leer los tags de {Year}/{Session}/{FileName}",

@@ -39,6 +39,10 @@ public static class HttpClientResultExtensions
                 problem?.Detail ?? problem?.Title ?? $"La API devolvió un error ({(int)response.StatusCode}).",
                 problem?.Errors);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
             or JsonException or NotSupportedException)
         {

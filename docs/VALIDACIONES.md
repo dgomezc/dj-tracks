@@ -8,16 +8,44 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 ## Estado actual
 
 - **Imagen única GHCR: preparación pendiente de validación**: rama
-  `dgomezc-imagen-unica-ghcr`, desde `develop`; sin commit, push ni PR.
-  No se ha publicado ningún paquete ni desplegado en Ubuntu. El usuario ha
-  autorizado preparar esta alternativa en un worktree sin incorporar la
-  corrección de listados que permanece en el checkout principal.
+  `dgomezc-imagen-unica-ghcr`, incorporando `develop` y React. El usuario
+  autoriza integrar los cambios; la publicación y validación real de GHCR
+  y Ubuntu permanecen pendientes.
+- **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
+  Integración en `develop` mediante el PR
+  [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
+  `fase/f7-1-ui-react`, conservando Blazor.
+  El 30/11/2026 el usuario indica «ok, mezcla todo en la rama principal y no
+  dejes nada a medias y concluye tu trabajo.»: aceptación global y
+  autorización expresa de merge y cierre, sin desglose de pruebas manuales.
+  Se conservan la checklist, la evidencia y las limitaciones inferiores;
+  no se atribuyen al usuario comprobaciones individuales no confirmadas.
+- **Catálogo de playlists de Tempus: aceptado y merge autorizado**.
+  Rama `fix/playlists-tempus`, desde `develop` con el PR #27 integrado;
+  PR [#28](https://github.com/dgomezc/dj-tracks/pull/28) hacia `develop`.
+  El catálogo Subsonic reutiliza las duraciones del M3U y
+  solo lee tags cuando no están disponibles. El 30/11/2026 el usuario confirma
+  «De momento todo Ok, mezcla los cambios y dime los siguientes pasos.».
+  Aceptación global y autorización expresa de merge, sin desglose de pruebas.
+  El agente no ha ejecutado Tempus ni confirmado la causa concreta original.
+- **Corrección de listados completos y carga progresiva: validadas e integradas**.
+  Las tablas de Tracks, Sessions y Remember muestran todos los MP3 recibidos,
+  sin limitarse a los cinco primeros. Incluye los resultados filtrados de Tracks.
+  Rama `fix/listados-completos`; PR
+  [#27](https://github.com/dgomezc/dj-tracks/pull/27) hacia `develop`.
+  Revisión del 30/11/2026 a petición del usuario: nombres/carpetas primero y
+  carga posterior de metadatos en paralelo y carátulas diferidas.
+  El 30/11/2026 el usuario confirma «Todo está validado, continua».
+  Aceptación global, sin atribuir resultados individuales a cada comprobación.
+  El mismo día autoriza «Hacer merge en develop y continuar con las playlists
+  de Tempus». PR comprobado mergeado a las 16:34:08 UTC, commit `fad8bf2`.
 - **Carátulas web y Subsonic: validadas y merge autorizado**:
   rama `dgomezc-caratulas-web-subsonic`, desde `develop` con el merge
   `dceec4b2`. PR [#26](https://github.com/dgomezc/dj-tracks/pull/26)
   hacia `develop`. El 26/11/2026 el usuario confirma «Funciona todo» y
   autoriza el merge; no detalla los resultados de cada comprobación. La
-  incidencia de playlists en Tempus se mantiene separada y sin resolver.
+  incidencia de playlists en Tempus se abordó después en el PR #28,
+  aceptado globalmente el 30/11/2026 con autorización de merge.
 - **F6.2: aceptada con incidencias conocidas y mergeada**:
   rama `fase/f6-2-subsonic`, desde `develop`; PR
   [#24](https://github.com/dgomezc/dj-tracks/pull/24) hacia `develop`.
@@ -25,11 +53,13 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   Tempus; indica que lo demás funciona bien, da por finalizada la fase y
   autoriza el merge. Pide las carátulas de Tracks, Sessions y Remember en
   los listados web y en Subsonic como tarea separada. La incidencia de
-  playlists permanece pendiente, sin atribuirle una causa ni una solución.
-- **Revisión de rutas integrada, pendiente de validación del usuario**:
+  playlists se abordó después en el PR #28; el usuario acepta esa revisión
+  el 30/11/2026 y autoriza el merge, sin detallar sus comprobaciones.
+- **Revisión de rutas integrada y validada globalmente por el usuario**:
   rama `dgomezc-configuracion-de-carpetas`, desde `develop` con F2.3 integrada.
   PR [#25](https://github.com/dgomezc/dj-tracks/pull/25) mergeado en
-  `develop`; la validación del usuario sigue pendiente.
+  `develop`; incluida en la confirmación global del 30/11/2026
+  («Todo está validado, continua»), sin detalle de pruebas individuales.
   Estructura confirmada el 15/11/2026: `dj-tracks-data` contiene
   `playlists`, `session-marks` y `tracks-waves`; Tracks, Sessions y Remember
   se configuran por separado. Sin formulario de rutas ni JSON de ajustes.
@@ -60,7 +90,6 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,
   marcas, caché de ondas y claves persisten al recrear contenedores.
 - [ ] Tempus conecta por URL de UI; comprobar audio, carátulas y playlists.
-  La incidencia conocida de playlists en Tempus sigue sin resolverse.
 - [ ] Tras hacer copias restaurables, actualizar por digest y repetir las
   comprobaciones; ensayar rollback con datos compatibles en un entorno de
   prueba. Cambiar la imagen no revierte migraciones ni datos.
@@ -73,6 +102,270 @@ activos, API UID 1654, HTML y recurso Blazor, audio Range 206 y ping Subsonic
 autenticado a través de UI. Se retiraron los contenedores, volúmenes y datos
 de prueba. No se ha comprobado interactividad visual, publicación en GitHub,
 descarga GHCR ni despliegue en Ubuntu.
+## F7.1 UI alternativa React
+
+**Estado:** aceptada y cerrada por petición del usuario del 30/11/2026, con
+autorización expresa de integración en `develop` mediante el PR #29.
+La aceptación es global, sin resultados individuales de pruebas manuales.
+La implementación conserva Blazor; las colas son independientes por pestaña/UI,
+pero playlists, marcas, caché de ondas y estadísticas se comparten mediante
+la API existente.
+
+**Arranque:** Visual Studio 2026, .NET 10, Node.js 24 LTS o posterior en
+`PATH` al abrir VS, y FFmpeg en la API (`PATH` o `Waveform:BinaryFolder`).
+Configurar en user-secrets de **DjTracks.Api** las cuatro rutas absolutas
+`Paths:Tracks`, `Paths:Sessions`, `Paths:Remember`, `Paths:Data`;
+Data debe existir y permitir escritura. Para estadísticas, configurar
+`ConnectionStrings:Statistics`; no es necesaria para escuchar.
+Seleccionar **DJ Tracks (Api + React)** y F5: API
+`http://localhost:5247`, React `http://localhost:5051`.
+El perfil **DJ Tracks (Api + UI)** sigue ofreciendo Blazor en
+`http://localhost:5050`. No arrancar dos instancias de la API en el mismo puerto.
+Para comparar simultáneamente, mantener una API e iniciar ambos hosts UI.
+Preparar **copias** de MP3 con/sin tags y portada, un MP3 dañado, más de cinco
+archivos por listado y una sesión con TXT, líneas duplicadas y líneas vacías.
+Usar copia de Data para no alterar playlists ni marcas reales.
+
+**Checklist de la entrega** (también en el PR): aceptada globalmente por el
+usuario el 30/11/2026. Las casillas conservan las comprobaciones propuestas,
+sin atribuir resultados individuales que el usuario no ha detallado.
+
+- [ ] **Bibliotecas:** recorrer Tracks y sus filtros, Sessions y Remember
+  Cortas/Largas con más de cinco MP3: aparecen todos; nombres primero,
+  después tags y miniaturas. Cambiar rápido/recargar no mezcla resultados;
+  vacíos, tags/portada ausentes y MP3 dañado muestran su estado.
+- [ ] **Audio y onda:** reproducir las tres bibliotecas, pausar, navegar,
+  ajustar volumen/mute y buscar con clic/teclado: un solo audio continuo,
+  ficha correcta y onda progresiva/cacheada. Probar también un mix de más
+  de una hora; un fallo de onda permite buscar sin parar el audio.
+- [ ] **Cola:** añadir repetidos, anterior/siguiente, quitar activa, vaciar,
+  shuffle, bucle de canción/cola y fin natural: sin duplicados y con el
+  recorrido esperado. Recargar la pestaña vacía la cola.
+- [ ] **Sesiones:** leer TXT literal, crear/sustituir/borrar marcas y pulsar
+  línea/marca en onda: salta sin cambiar pausa. Reordenar/retirar/restaurar
+  líneas en una copia del TXT y recargar: conserva marcas; avisa de
+  duplicadas/huérfanas. Sessions no se añade a playlists.
+- [ ] **Playlists:** crear/renombrar/cancelar/borrar, añadir/quitar Tracks y
+  Remember, reproducir/cargar y editar filtros/regenerar automáticas:
+  mismas reglas y archivos que Blazor. Un archivo ausente no añade una
+  cola parcial; cambios externos solo aparecen al abrir/recargar/cargar.
+- [ ] **Estadísticas:** escuchar 30 s efectivos, intercalando pausa y saltos:
+  un evento por selección, sin sumar saltos. Revisar 7/30 días/todo y
+  «Probar conexión»; sin PostgreSQL hay error explícito y el audio y los
+  recuentos de biblioteca siguen funcionando.
+- [ ] **Aspecto:** probar siete temas, claro/oscuro/sistema, teclado,
+  diálogos/tooltips y móvil: persisten preferencias; controles accesibles
+  y visibles. Sin lateral, gestionar playlists desde su página.
+- [ ] **Integración:** abrir una URL profunda de React, reiniciar y comparar
+  datos con Blazor. Si usas Docker, ejecutar el override opcional
+  `compose.react.yml`: React en `5051`, Blazor en `5050`, mismos datos,
+  sin publicar API/BD. Solo LAN/VPN.
+
+**Comprobaciones del agente con datos sintéticos aislados:**
+
+- `dotnet build DjTracks.slnx`: correcto, sin errores ni advertencias.
+  `npm run build` y `npm run lint`: correctos. No se han generado tests.
+- API/host y PostgreSQL temporales, sin bibliotecas ni BD del usuario.
+  Navegador: 9 Tracks, 8 Sessions, 15 Remember Cortas y 3 Largas;
+  tags y carátula de 160×160, MP3 sin tags/imagen y archivo corrupto con
+  aviso individual. Audio real, HTTP 206 Range y onda terminada.
+- Respuestas de tags retenidas en navegador: las 15 filas aparecen antes
+  de completarse, con máximo cuatro lecturas simultáneas; las carátulas
+  pueden llegar antes. Cambio a Largas sin filas/tags anteriores.
+  Reproducción pendiente seguida de navegación: ficha completada sin
+  cambiar elemento de audio, URL, generación, pausa ni posición.
+- Cola sin duplicados; navegación sin cambiar el audio. Fin natural con
+  bucle de canción reinicia con nueva generación. Shuffle, anterior/siguiente,
+  mute conservado al cambiar pista y vaciado de cola comprobados.
+- TXT literal, duplicados deshabilitados, guardar/sustituir/borrar marca,
+  salto a 12 s conservando pausa y marca visible en onda. Al retirar
+  una línea del TXT de prueba, aparece aviso de huérfana y no su marcador.
+- Creación manual, alta repetida sin duplicado; automática de 10 entradas,
+  edición a 9 mediante multiselección y recarga a 10 tras incorporar otro
+  MP3 sintético: no cambia audio ni cola.
+  Con la segunda referencia de una manual temporalmente ausente, cargar
+  devuelve un error y conserva la cola vacía; al restaurarla puede cargarse.
+  Quitar la pista activa selecciona la siguiente. Filtro 2025 + Night +
+  Vocal: una coincidencia, incluido un nombre con `&` y tilde.
+- Registro real de una escucha tras 30 s; seguía siendo un único evento
+  tras pausas, selección de otras pistas breves, saltos al final y bucle.
+  Tras detener exclusivamente el PostgreSQL temporal, otra escucha muestra
+  el fallo de guardado y el audio sigue reproduciéndose (52 s). Inicio conserva
+  los cuatro recuentos y muestra el error de estadísticas; «Probar conexión»
+  devuelve su error explícito.
+- Inspección visual en Edge de escritorio y móvil; medición a
+  390/760/960/1100/1440 px, sin desbordamiento horizontal de la página y
+  con controles del reproductor dentro del viewport. Siete temas aplican
+  sus tokens/cookie y el modo claro persiste al recargar.
+- Imagen Docker React construida con Node 24/.NET 10, ejecución sin root,
+  navegación profunda, assets y proxy consultados contra la API de prueba.
+  Compose base + override valida su configuración. No se ha desplegado
+  el conjunto completo en el Ubuntu/NAS del usuario.
+  Comprobada también la estructura de los dos perfiles de lanzamiento
+  y sus proyectos; no se ha pulsado F5 dentro de Visual Studio.
+
+**Limitaciones y comprobaciones pendientes:** no se han usado música real,
+mezclas de una hora, el almacenamiento de red del usuario ni dispositivos
+móviles físicos. La inspección responsive en navegador no sustituye esas
+pruebas. No se ha comprobado Tempus de nuevo: los endpoints Subsonic y la UI
+Blazor no se han modificado. No hay sincronización de colas ni actualización
+en vivo entre interfaces. No hay autenticación/TLS nuevos; React necesita
+exponer por su host las operaciones `/api` de lectura y escritura.
+
+## Corrección de listados completos
+
+**Requisitos:** Visual Studio 2026, .NET 10 y perfil **DJ Tracks (Api + UI)**;
+API `http://localhost:5247` y UI `http://localhost:5050`. Configurar las cuatro
+rutas `Paths:*` de la API como indica `README.md`. Preparar carpetas de prueba
+con más de cinco MP3 y otras con cinco o menos, sin modificar la biblioteca real.
+
+**Checklist de la entrega:** aceptada globalmente el 30/11/2026.
+Las casillas conservan las comprobaciones propuestas, sin atribuir al usuario
+un resultado individual que no ha detallado.
+
+- [ ] En Tracks, abrir un año y un estilo con más de cinco MP3: aparecen todos
+  los ficheros indicados por el contador, incluido el último. Repetir con filtros.
+- [ ] En Sessions, abrir una carpeta con más de cinco MP3: aparecen todos los
+  archivos indicados por el contador, incluido el último.
+- [ ] En Remember, revisar Cortas y Largas con más de cinco MP3: aparecen todos
+  los archivos indicados por el contador. Cambiar entre categorías de tamaños
+  diferentes y volver a cargar mantiene el listado completo.
+- [ ] Comprobar carpetas vacías y con cinco o menos MP3; reproducir y añadir a
+  la cola una canción posterior a la quinta y comprobar su carátula.
+
+**Comprobaciones del agente:** solución compilada sin errores ni advertencias.
+Con API/UI aisladas y MP3 sintéticos, navegador con 9 Tracks (también con
+filtros), 8 Sessions y 120 Remember; comprobadas una sesión vacía, una categoría
+con 3 MP3, el cambio de categoría y añadir a la cola una canción posterior a
+la quinta. No se comprobó la reproducción ni la carátula con música real.
+
+### Revisión: carga progresiva (30/11/2026)
+
+**Requisitos:** mismo perfil y rutas de la sección anterior; MP3 con tags y
+carátula, otros sin ellos y una copia de un MP3 dañado. Para apreciar la carga,
+usar una carpeta numerosa o almacenamiento lento; no alterar los originales.
+
+**Checklist de la revisión:** incluida en la aceptación global del 30/11/2026,
+sin desglose de resultados individuales.
+
+- [ ] Abrir Tracks, una sesión y ambas categorías Remember: aparecen primero
+  todos los nombres; las columnas indican «Cargando…» hasta recibir los tags.
+  Título, artista, álbum y duración se completan sin pulsar recargar; las
+  carátulas aparecen independientemente y al desplazarse por el listado.
+- [ ] Aplicar filtros en Tracks y comprobar todas las coincidencias, también
+  las posteriores a la quinta. La lectura de tags no bloquea la navegación.
+- [ ] Mientras cargan los tags, cambiar de carpeta/categoría, aplicar otros
+  filtros o recargar: no aparecen tags ni carátulas de la selección anterior.
+- [ ] Reproducir o encolar antes de terminar la carga, y navegar a otra página:
+  no se interrumpe el audio y «Ahora suena» completa sus tags. Avanzar desde
+  la cola conserva la identidad y los datos de cada archivo.
+- [ ] Sin tags, aparece «Sin datos» tras la lectura; sin imagen, el indicador
+  de carátula. Un MP3 dañado o retirado muestra aviso individual sin ocultar
+  el resto del listado; volver a cargar permite reintentarlo.
+
+**Comprobaciones del agente (30/11/2026):**
+
+- `dotnet build DjTracks.slnx --no-restore`: correcto, sin errores ni
+  advertencias. API/UI aisladas con MP3 sintéticos, sin bibliotecas reales.
+- HTML inicial con los 13 nombres de Remember y sin solicitar metadatos ni
+  miniaturas durante prerender. Con respuestas retenidas, el navegador muestra
+  todos los nombres y «Cargando…»; se observaron cuatro peticiones de tags
+  simultáneas. Las imágenes pueden completarse sin liberar los tags.
+- Lectura ligera de Tracks, sus filtros y Sessions: 12 archivos pendientes
+  en cada caso. Navegador: 12 filas completas con tags en las tres vistas,
+  incluida la última. API: sesión vacía sin archivos.
+- Un MP3 bloqueado en exclusiva sigue apareciendo sin aviso en el listado
+  ligero; el listado completo sí informa de que no puede leerlo. Esto
+  comprueba que la primera fase no abre el contenido del MP3.
+- Cambio de Cortas a Largas con tags retenidos: no aparecen filas ni tags de
+  la categoría anterior al liberar las respuestas. Un archivo corrupto
+  muestra su aviso individual; un MP3 sin tags termina en «Sin datos» y uno
+  sin imagen conserva su indicador.
+- Canción encolada antes de recibir los tags y reproducida tras abandonar su
+  listado: «Ahora suena» obtiene los metadatos por separado. Reproducción
+  iniciada con tags retenidos: al liberarlos se conserva el mismo elemento
+  de audio, URL, pausa y posición fijada en cinco segundos; la ficha se actualiza.
+- Endpoint individual: tags de las tres bibliotecas, valores Year/Style
+  normalizados, nombre con traversal y sesión incompleta rechazados (400),
+  archivo inexistente (404). Las llamadas sin `includeMetadata=false`
+  conservan los metadatos completos.
+
+**Limitaciones:** no se ha medido el rendimiento con la música ni el
+almacenamiento de red del usuario. La enumeración de nombres aún depende del
+acceso al sistema de archivos. La aceptación global del usuario no aporta
+mediciones de rendimiento ni detalles del almacenamiento utilizado.
+
+## Revisión: catálogo de playlists de Tempus (30/11/2026)
+
+**Estado:** aceptada globalmente por el usuario y merge autorizado el 30/11/2026:
+«De momento todo Ok, mezcla los cambios y dime los siguientes pasos.».
+No se atribuyen al usuario pruebas individuales ni una versión concreta del cliente.
+
+**Diagnóstico reproducido:** el listado web devuelve dos playlists mientras
+`getPlaylists` falla todo el catálogo si alguna referencia tiene un MP3 ausente,
+corrupto o bloqueado. Antes se resolvían todos los archivos y se leían todos sus
+tags incluso para listar nombres de playlists. El cliente
+[Tempus v4.33.0](https://github.com/eddyizm/tempus/blob/v4.33.0/app/src/main/java/com/eddyizm/tempus/repository/PlaylistRepository.java)
+llama a ese endpoint, sin presentar los fallos de esa llamada en su catálogo.
+Su [configuración HTTP](https://github.com/eddyizm/tempus/blob/v4.33.0/app/src/main/java/com/eddyizm/tempus/subsonic/RetrofitClient.kt)
+usa 30 segundos de espera de lectura. No se conoce la versión instalada por el
+usuario ni se han visto sus respuestas reales: no se atribuye una causa definitiva.
+
+**Cambio:** las duraciones válidas de `#EXTINF` forman parte del snapshot
+existente del M3U. `getPlaylists` las suma sin abrir esos MP3; conserva nombres,
+ID, propietario, fechas, número de canciones y solo lectura. Si falta duración
+o es desconocida/inválida, resuelve únicamente esas referencias, sin inventar
+ceros ni omitir playlists. `getPlaylist` sigue resolviendo todos los archivos
+de la playlist solicitada y devuelve un error explícito si no puede hacerlo.
+Las automáticas conservan la actualización viva y las nuevas duraciones al
+incorporar archivos. No hay caché nueva, formato nuevo ni cambios en el cliente.
+
+**Arranque:** Visual Studio 2026, .NET 10 y perfil **DJ Tracks (Api + UI)**,
+con FFmpeg disponible para la API; web `http://localhost:5050`, API
+`http://localhost:5247`. Configurar las cuatro rutas `Paths:*` existentes,
+Data escribible, y `Subsonic:Username`/`Subsonic:Password` exclusivos mediante
+user-secrets; reiniciar API. Un emulador Android accede a
+`http://10.0.2.2:5247`; un móvil físico necesita una escucha y dirección de
+la LAN/VPN accesibles y el firewall correspondiente. En Docker, reconstruir
+con `docker compose up -d --build` y usar `http://IP_DEL_SERVIDOR:5050`
+o el `UI_PORT` configurado. No exponer la API/BD directamente.
+
+**Checklist de la entrega (nuevo y regresión):** aceptada globalmente; las
+casillas conservan las comprobaciones propuestas, sin resultados individuales
+detallados por el usuario.
+
+- [ ] Con una playlist manual y otra automática visibles en la web, actualizar
+  el catálogo de Tempus: aparecen ambas con nombre y número de canciones.
+- [ ] Abrir ambas playlists y reproducir un Track y un Remember: canciones,
+  carátulas, audio y desplazamiento siguen funcionando; el servidor sigue
+  rechazando la edición mediante Subsonic.
+- [ ] En una copia de la biblioteca, añadir un MP3 que cumpla los filtros y
+  actualizar el catálogo: la automática refleja la nueva entrada y permite abrirla.
+- [ ] Con copias y una playlist cuyo M3U tiene duraciones `#EXTINF` válidas,
+  retirar temporalmente un MP3: el catálogo aún muestra las playlists; la
+  afectada no carga una lista parcial y la otra se abre normalmente.
+  Restaurarlo recupera la apertura sin modificar las referencias.
+- [ ] Revisar que los listados, la cola y la gestión de playlists en la web
+  siguen funcionando. Si Tempus no muestra el catálogo, registrar su versión,
+  mensaje y error Subsonic sin compartir URLs con credenciales, token ni salt.
+
+**Comprobaciones del agente:** solución compilada sin errores ni advertencias;
+API aislada y MP3 sintéticos. Antes: catálogo Subsonic fallido con MP3
+ausente/corrupto/bloqueado; después: catálogo correcto con `#EXTINF` conocido,
+manteniendo los errores al abrir una playlist inválida. Duraciones fraccionarias
+y desconocidas combinadas sin duplicar la suma, playlist vacía, error explícito
+si no se puede resolver una duración desconocida, automática viva de tres a
+cuatro entradas con duración correcta, detalle y Range 206 con 16 bytes.
+JSON/XML y alias `.view`, autenticación incorrecta rechazada y edición no
+admitida. Sin datos reales, emulador ni ejecución del cliente Android.
+
+**Limitaciones:** el catálogo usa los tiempos guardados en el M3U, que pueden
+diferir de los tags actuales. Sigue leyendo los MP3 sin duración conocida y los
+nuevos que una automática incorpora al M3U. M3U inválidos, almacenamiento
+inaccesible o duración desconocida imposible de resolver siguen siendo errores
+explícitos, no catálogos parciales. Abrir una playlist sigue leyendo sus MP3.
+El cliente puede no presentar los errores Subsonic. La aceptación global del
+usuario no aporta versión del cliente, mediciones ni detalle del almacenamiento.
 
 ## Carátulas en los listados y Subsonic
 
@@ -110,6 +403,9 @@ La incidencia de playlists en Tempus no forma parte de este cambio.
 
 ## Revisión de rutas: configuración del servidor y datos unificados
 
+**Validación:** el usuario la acepta globalmente el 30/11/2026
+(«Todo está validado, continua»), sin especificar pruebas ni entornos concretos.
+
 **Requisitos de arranque:**
 
 - **Visual Studio 2026:** perfil **DJ Tracks (Api + UI)**, .NET 10, FFmpeg
@@ -129,7 +425,8 @@ La incidencia de playlists en Tempus no forma parte de este cambio.
   copiar del antiguo `App_Data/Waveforms` a `tracks-waves`.
   No borrar volúmenes ni datos originales; no se migran automáticamente.
 
-**Pendiente del usuario (nuevo y regresión):**
+**Checklist de la entrega (nuevo y regresión):** aceptación global, sin
+confirmación individual de cada comprobación.
 
 - [ ] Arrancar sin entrar en Configuración: se crean solo `playlists`,
   `session-marks` y `tracks-waves` bajo datos; las tres bibliotecas se
@@ -183,8 +480,9 @@ La incidencia de playlists en Tempus no forma parte de este cambio.
   no escribible por UID 1654 impide arrancar con `UnauthorizedAccessException`.
   Contenedores, red, imágenes y volúmenes del proyecto de prueba retirados.
 - No se generaron tests ni se modificaron datos de instalaciones existentes.
-  Sigue pendiente la validación visual del usuario, la migración con sus
-  M3U/marcas y el despliegue en el host Ubuntu/NAS real.
+  En esa entrega quedaban pendientes la validación visual, la migración con
+  M3U/marcas y el despliegue en Ubuntu/NAS real. La aceptación global del
+  30/11/2026 cierra la validación, sin precisar cuáles de estas pruebas se hicieron.
 
 **Limitaciones:** sin migración automática ni recarga de configuración en
 caliente. Cambiar la ubicación de playlists exige revisar sus referencias

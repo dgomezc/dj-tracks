@@ -8,6 +8,8 @@
 **/*.env
 **/bin
 **/obj
+**/node_modules
+**/dist
 **/App_Data
 **/dj-tracks-data
 **/*.user

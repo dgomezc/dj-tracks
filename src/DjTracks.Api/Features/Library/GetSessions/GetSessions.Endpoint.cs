@@ -2,7 +2,7 @@ using DjTracks.Api.Shared;
 
 namespace DjTracks.Api.Features.Library.GetSessions;
 
-public sealed record GetSessionsRequest(string? Year, string? Session);
+public sealed record GetSessionsRequest(string? Year, string? Session, bool IncludeMetadata = true);
 
 public static class GetSessionsEndpoint
 {

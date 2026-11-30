@@ -36,6 +36,7 @@ Reproductor autoalojado de música electrónica. Plan completo en `docs/PLAN.md`
 - **Obligatorio**: sigue `docs/ARQUITECTURA.md` (estructura, nomenclatura, flujo UI → HTTP → endpoint → validador → handler → `Result`, errores con `AppError`). Todo caso de uso nuevo debe seguir su receta.
 - `src/DjTracks.Api`: Minimal API con vertical slices en `Features/<Feature>/<Caso>` (Endpoint + Handler), validación con FluentValidation y patrón Result con FluentResults.
 - `src/DjTracks.UI`: Blazor Server interactivo + Blazor Blueprint (componentes `Bb*` con temas de tweakcn seleccionables, modos claro y oscuro; ver `docs/ARQUITECTURA.md`, sección 8). Llama a la API por HTTP desde el code-behind con `HttpClientResultExtensions`.
+- `src/DjTracks.React`: UI alternativa React/TypeScript/Vite/Tailwind/shadcn con host ASP.NET/YARP. Organización por features, componentes compartidos en `ClientApp/src/components`; HTTP mediante `lib/api.ts`. Conserva la paridad con Blazor y el procesamiento en la API. Requiere Node 24+ para compilar; ver sección 15 de arquitectura.
 - `src/DjTracks.Domain`: entidades y enums. `src/DjTracks.Infrastructure`: ficheros, tags, onda, EF Core.
 - Biblioteca y playlists en ficheros; PostgreSQL solo para estadísticas.
 - No commitear secretos (usar user-secrets para la conexión a BD).
