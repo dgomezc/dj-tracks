@@ -3,4 +3,5 @@
   <Project Path="src/DjTracks.Domain/DjTracks.Domain.csproj" />
   <Project Path="src/DjTracks.Infrastructure/DjTracks.Infrastructure.csproj" />
   <Project Path="src/DjTracks.UI/DjTracks.UI.csproj" />
+  <Project Path="src/DjTracks.React/DjTracks.React.csproj" />
 </Solution>

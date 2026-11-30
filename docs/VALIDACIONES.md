@@ -7,6 +7,15 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
+- **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
+  Integración en `develop` mediante el PR
+  [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
+  `fase/f7-1-ui-react`, conservando Blazor.
+  El 30/11/2026 el usuario indica «ok, mezcla todo en la rama principal y no
+  dejes nada a medias y concluye tu trabajo.»: aceptación global y
+  autorización expresa de merge y cierre, sin desglose de pruebas manuales.
+  Se conservan la checklist, la evidencia y las limitaciones inferiores;
+  no se atribuyen al usuario comprobaciones individuales no confirmadas.
 - **Catálogo de playlists de Tempus: aceptado y merge autorizado**.
   Rama `fix/playlists-tempus`, desde `develop` con el PR #27 integrado;
   PR [#28](https://github.com/dgomezc/dj-tracks/pull/28) hacia `develop`.
@@ -53,6 +62,116 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 - F2.3: PR [#23](https://github.com/dgomezc/dj-tracks/pull/23) comprobado
   **mergeado** el 15/11/2026 a las 10:23:16 UTC. Las notas históricas
   inferiores conservan la evidencia y no sustituyen este estado.
+
+## F7.1 UI alternativa React
+
+**Estado:** aceptada y cerrada por petición del usuario del 30/11/2026, con
+autorización expresa de integración en `develop` mediante el PR #29.
+La aceptación es global, sin resultados individuales de pruebas manuales.
+La implementación conserva Blazor; las colas son independientes por pestaña/UI,
+pero playlists, marcas, caché de ondas y estadísticas se comparten mediante
+la API existente.
+
+**Arranque:** Visual Studio 2026, .NET 10, Node.js 24 LTS o posterior en
+`PATH` al abrir VS, y FFmpeg en la API (`PATH` o `Waveform:BinaryFolder`).
+Configurar en user-secrets de **DjTracks.Api** las cuatro rutas absolutas
+`Paths:Tracks`, `Paths:Sessions`, `Paths:Remember`, `Paths:Data`;
+Data debe existir y permitir escritura. Para estadísticas, configurar
+`ConnectionStrings:Statistics`; no es necesaria para escuchar.
+Seleccionar **DJ Tracks (Api + React)** y F5: API
+`http://localhost:5247`, React `http://localhost:5051`.
+El perfil **DJ Tracks (Api + UI)** sigue ofreciendo Blazor en
+`http://localhost:5050`. No arrancar dos instancias de la API en el mismo puerto.
+Para comparar simultáneamente, mantener una API e iniciar ambos hosts UI.
+Preparar **copias** de MP3 con/sin tags y portada, un MP3 dañado, más de cinco
+archivos por listado y una sesión con TXT, líneas duplicadas y líneas vacías.
+Usar copia de Data para no alterar playlists ni marcas reales.
+
+**Checklist de la entrega** (también en el PR): aceptada globalmente por el
+usuario el 30/11/2026. Las casillas conservan las comprobaciones propuestas,
+sin atribuir resultados individuales que el usuario no ha detallado.
+
+- [ ] **Bibliotecas:** recorrer Tracks y sus filtros, Sessions y Remember
+  Cortas/Largas con más de cinco MP3: aparecen todos; nombres primero,
+  después tags y miniaturas. Cambiar rápido/recargar no mezcla resultados;
+  vacíos, tags/portada ausentes y MP3 dañado muestran su estado.
+- [ ] **Audio y onda:** reproducir las tres bibliotecas, pausar, navegar,
+  ajustar volumen/mute y buscar con clic/teclado: un solo audio continuo,
+  ficha correcta y onda progresiva/cacheada. Probar también un mix de más
+  de una hora; un fallo de onda permite buscar sin parar el audio.
+- [ ] **Cola:** añadir repetidos, anterior/siguiente, quitar activa, vaciar,
+  shuffle, bucle de canción/cola y fin natural: sin duplicados y con el
+  recorrido esperado. Recargar la pestaña vacía la cola.
+- [ ] **Sesiones:** leer TXT literal, crear/sustituir/borrar marcas y pulsar
+  línea/marca en onda: salta sin cambiar pausa. Reordenar/retirar/restaurar
+  líneas en una copia del TXT y recargar: conserva marcas; avisa de
+  duplicadas/huérfanas. Sessions no se añade a playlists.
+- [ ] **Playlists:** crear/renombrar/cancelar/borrar, añadir/quitar Tracks y
+  Remember, reproducir/cargar y editar filtros/regenerar automáticas:
+  mismas reglas y archivos que Blazor. Un archivo ausente no añade una
+  cola parcial; cambios externos solo aparecen al abrir/recargar/cargar.
+- [ ] **Estadísticas:** escuchar 30 s efectivos, intercalando pausa y saltos:
+  un evento por selección, sin sumar saltos. Revisar 7/30 días/todo y
+  «Probar conexión»; sin PostgreSQL hay error explícito y el audio y los
+  recuentos de biblioteca siguen funcionando.
+- [ ] **Aspecto:** probar siete temas, claro/oscuro/sistema, teclado,
+  diálogos/tooltips y móvil: persisten preferencias; controles accesibles
+  y visibles. Sin lateral, gestionar playlists desde su página.
+- [ ] **Integración:** abrir una URL profunda de React, reiniciar y comparar
+  datos con Blazor. Si usas Docker, ejecutar el override opcional
+  `compose.react.yml`: React en `5051`, Blazor en `5050`, mismos datos,
+  sin publicar API/BD. Solo LAN/VPN.
+
+**Comprobaciones del agente con datos sintéticos aislados:**
+
+- `dotnet build DjTracks.slnx`: correcto, sin errores ni advertencias.
+  `npm run build` y `npm run lint`: correctos. No se han generado tests.
+- API/host y PostgreSQL temporales, sin bibliotecas ni BD del usuario.
+  Navegador: 9 Tracks, 8 Sessions, 15 Remember Cortas y 3 Largas;
+  tags y carátula de 160×160, MP3 sin tags/imagen y archivo corrupto con
+  aviso individual. Audio real, HTTP 206 Range y onda terminada.
+- Respuestas de tags retenidas en navegador: las 15 filas aparecen antes
+  de completarse, con máximo cuatro lecturas simultáneas; las carátulas
+  pueden llegar antes. Cambio a Largas sin filas/tags anteriores.
+  Reproducción pendiente seguida de navegación: ficha completada sin
+  cambiar elemento de audio, URL, generación, pausa ni posición.
+- Cola sin duplicados; navegación sin cambiar el audio. Fin natural con
+  bucle de canción reinicia con nueva generación. Shuffle, anterior/siguiente,
+  mute conservado al cambiar pista y vaciado de cola comprobados.
+- TXT literal, duplicados deshabilitados, guardar/sustituir/borrar marca,
+  salto a 12 s conservando pausa y marca visible en onda. Al retirar
+  una línea del TXT de prueba, aparece aviso de huérfana y no su marcador.
+- Creación manual, alta repetida sin duplicado; automática de 10 entradas,
+  edición a 9 mediante multiselección y recarga a 10 tras incorporar otro
+  MP3 sintético: no cambia audio ni cola.
+  Con la segunda referencia de una manual temporalmente ausente, cargar
+  devuelve un error y conserva la cola vacía; al restaurarla puede cargarse.
+  Quitar la pista activa selecciona la siguiente. Filtro 2025 + Night +
+  Vocal: una coincidencia, incluido un nombre con `&` y tilde.
+- Registro real de una escucha tras 30 s; seguía siendo un único evento
+  tras pausas, selección de otras pistas breves, saltos al final y bucle.
+  Tras detener exclusivamente el PostgreSQL temporal, otra escucha muestra
+  el fallo de guardado y el audio sigue reproduciéndose (52 s). Inicio conserva
+  los cuatro recuentos y muestra el error de estadísticas; «Probar conexión»
+  devuelve su error explícito.
+- Inspección visual en Edge de escritorio y móvil; medición a
+  390/760/960/1100/1440 px, sin desbordamiento horizontal de la página y
+  con controles del reproductor dentro del viewport. Siete temas aplican
+  sus tokens/cookie y el modo claro persiste al recargar.
+- Imagen Docker React construida con Node 24/.NET 10, ejecución sin root,
+  navegación profunda, assets y proxy consultados contra la API de prueba.
+  Compose base + override valida su configuración. No se ha desplegado
+  el conjunto completo en el Ubuntu/NAS del usuario.
+  Comprobada también la estructura de los dos perfiles de lanzamiento
+  y sus proyectos; no se ha pulsado F5 dentro de Visual Studio.
+
+**Limitaciones y comprobaciones pendientes:** no se han usado música real,
+mezclas de una hora, el almacenamiento de red del usuario ni dispositivos
+móviles físicos. La inspección responsive en navegador no sustituye esas
+pruebas. No se ha comprobado Tempus de nuevo: los endpoints Subsonic y la UI
+Blazor no se han modificado. No hay sincronización de colas ni actualización
+en vivo entre interfaces. No hay autenticación/TLS nuevos; React necesita
+exponer por su host las operaciones `/api` de lectura y escritura.
 
 ## Corrección de listados completos
 

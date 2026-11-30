@@ -21,6 +21,8 @@ sistema de archivos; PostgreSQL se utiliza únicamente para las estadísticas.
 - Historial y dashboard de escuchas: una reproducción cuenta tras 30 segundos
   efectivos. La música puede seguir sonando si PostgreSQL no está disponible.
 - Temas seleccionables y modos claro y oscuro.
+- Dos interfaces alternativas: Blazor Server y React/TypeScript, con las mismas
+  bibliotecas, API, playlists, marcas y estadísticas.
 
 ## Biblioteca
 
@@ -61,7 +63,8 @@ primero con copias. Consulta los formatos y reglas completos en el
 
 ## Desarrollo con Visual Studio
 
-Requisitos: Visual Studio 2026, SDK .NET 10 y FFmpeg disponible para la API
+Requisitos: Visual Studio 2026, SDK .NET 10, Node.js 24 LTS o posterior en
+`PATH` (para compilar React) y FFmpeg disponible para la API
 en `PATH` o mediante `Waveform:BinaryFolder`. PostgreSQL es necesario para
 guardar estadísticas, pero no para reproducir.
 
@@ -93,6 +96,46 @@ guardar estadísticas, pero no para reproducir.
 
 La UI usa `http://localhost:5050` y la API `http://localhost:5247`. Para
 compilar desde la raíz: `dotnet build DjTracks.slnx`.
+
+### UI alternativa React
+
+Selecciona el perfil **DJ Tracks (Api + React)** y pulsa F5. Inicia la misma
+API en `http://localhost:5247` y `DjTracks.React` en
+`http://localhost:5051`. Usa las mismas rutas y conexión anteriores: el host
+React no necesita secretos ni acceso a las carpetas de música. El perfil
+**DJ Tracks (Api + UI)** y Blazor en `http://localhost:5050` se conservan.
+Si instalas Node con Visual Studio abierto, reinicia Visual Studio para
+que herede el `PATH`.
+
+El build del proyecto .NET restaura npm cuando es necesario y compila la SPA.
+`dotnet publish src\DjTracks.React -c Release` incluye sus assets, sin necesitar
+un servidor Node en producción. No publiques los archivos TypeScript como si
+fuesen un sitio estático aislado: el host sirve también los proxies de la API,
+audio y miniaturas, y resuelve las rutas profundas de la SPA.
+
+Para desarrollo con recarga en caliente, deja arrancados API y host React
+y ejecuta en otra terminal:
+
+```powershell
+cd src\DjTracks.React\ClientApp
+npm ci
+npm run dev
+```
+
+Abre `http://localhost:5173`; Vite retransmite `/api`, `/artwork` y `/rest`
+al host `5051`. Los breakpoints TypeScript pueden usarse en las herramientas
+de desarrollo del navegador; el host y la API se depuran desde VS.
+La comprobación de código es `npm run lint`, y `npm run build` comprueba
+TypeScript estricto y genera la SPA. No hay tests generados.
+
+La organización y los límites de los componentes se explican en
+[Arquitectura, UI React](docs/ARQUITECTURA.md#15-ui-alternativa-react-f71).
+La fase F7.1 está **aceptada y cerrada por petición del usuario** del
+30/11/2026, con autorización de integración en `develop` mediante el PR #29.
+Consulta su [checklist y limitaciones](docs/VALIDACIONES.md#f71-ui-alternativa-react).
+Las colas son independientes por pestaña/interfaz y se pierden al recargar.
+Los datos persistentes sí son comunes; los cambios externos se ven al abrir
+o recargar, sin sincronización en tiempo real.
 
 ## Despliegue con Docker en Ubuntu
 
@@ -139,6 +182,20 @@ La API ve `/music/Tracks`, `/music/Sessions`, `/music/Remember` y
 `/dj-tracks-data`, no las rutas del host. No lee `.env` ni `settings.json`.
 Después de editar `.env`, ejecuta `docker compose up -d api` para recrearla
 con la nueva configuración; `docker compose restart` no actualiza su entorno.
+
+Para añadir React sin quitar Blazor, usa el override opcional:
+
+```bash
+docker compose -f compose.yml -f compose.react.yml config --quiet
+docker compose -f compose.yml -f compose.react.yml up -d --build
+```
+
+React queda en `http://IP_DEL_SERVIDOR:5051` (`REACT_PORT` opcional); Blazor
+continúa en `5050`. Ambas usan los mismos servicios API/BD y montajes; el
+Dockerfile React compila con Node y publica con .NET 10, ejecutándose sin root.
+A diferencia del proxy Blazor, React expone las operaciones `/api` necesarias
+para una SPA, incluidas las escrituras. **Solo LAN/VPN**: no añade autenticación
+ni convierte esas rutas en seguras para Internet.
 
 ### Clientes Subsonic
 
@@ -199,9 +256,10 @@ incluye permisos, backups, compatibilidad de M3U y comprobaciones manuales.
 
 ## Proyecto y documentación
 
-La solución usa Blazor Server, ASP.NET Core Minimal API, EF Core y PostgreSQL.
-Se divide en `DjTracks.UI`, `DjTracks.Api`, `DjTracks.Domain` y
-`DjTracks.Infrastructure`. Más información:
+La solución usa Blazor Server y React/TypeScript como interfaces alternativas,
+ASP.NET Core Minimal API, EF Core y PostgreSQL. Se divide en `DjTracks.UI`,
+`DjTracks.React`, `DjTracks.Api`, `DjTracks.Domain` y `DjTracks.Infrastructure`.
+Más información:
 
 - [Arquitectura](docs/ARQUITECTURA.md)
 - [Plan y fases](docs/PLAN.md)

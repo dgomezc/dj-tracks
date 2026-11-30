@@ -7,9 +7,10 @@ Reproductor autoalojado de música electrónica (Tracks, Sessions, Remember). Se
 | Tema | Decisión |
 |---|---|
 | Frontend | Blazor Server interactivo (.NET 10, ya existente en `src/DjTracks.UI`) |
+| UI alternativa (F7.1) | React + TypeScript estricto + Vite + Tailwind CSS + shadcn/Radix en `src/DjTracks.React/ClientApp`, con host ASP.NET/YARP. Mismas funciones y API; no sustituye Blazor ni añade lógica musical al navegador. Petición expresa del usuario para desarrollar toda la alternativa en una sola rama y preparar su PR. |
 | UI | Blazor Blueprint (componentes `Bb*`), temas de tweakcn seleccionables en Configuración ("Light Green" por defecto) con modo claro y oscuro y selector; por defecto sigue la preferencia del sistema (sustituye a MudBlazor desde la migración posterior a F1.6) |
 | Backend | ASP.NET Minimal API + Vertical Slices (`src/DjTracks.Api/Features/<Feature>`) |
-| Proyectos | `Api`, `UI`, `Domain`, `Infrastructure` (ya creados en `DjTracks.slnx`) |
+| Proyectos | `Api`, `UI`, `React`, `Domain`, `Infrastructure` (en `DjTracks.slnx`) |
 | Biblioteca musical | Sin BD: se lee del sistema de ficheros (carpetas = año/estilo) |
 | Carga de listados web (30/11/2026) | Primero nombres y carpetas, sin abrir los MP3; después metadatos en segundo plano con hasta cuatro peticiones paralelas y carátulas diferidas independientes. Incluye filtros de Tracks; sin paginación ni cambios en el comportamiento de otros clientes. |
 | Playlists | Un fichero M3U por playlist en la carpeta configurable, guardado automáticamente en cada cambio; legible por otros reproductores |
@@ -305,6 +306,29 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   30/11/2026 («De momento todo Ok»), con autorización expresa de merge.
   No se detallan pruebas individuales ni la versión del cliente utilizado.
   Véase `VALIDACIONES.md` para el alcance y las limitaciones.
+
+### Bloque 7 — UI alternativa
+
+- **F7.1 React**: alternativa completa, por petición expresa del usuario,
+  manteniendo Blazor. React/TypeScript/Vite, Tailwind y primitivas shadcn/Radix;
+  componentes por feature, sin Next.js, Redux, servidor Node, SSR ni nuevos
+  endpoints de negocio. Mismos contratos, datos y reglas de F0–F6:
+  bibliotecas completas y metadatos progresivos, filtros, audio Range, cola,
+  shuffle/bucles, carátulas, onda RMS, TXT y marcas, playlists manuales/vivas,
+  dashboard, temas y diagnóstico PostgreSQL.
+  La onda se dibuja en canvas desde el NDJSON de la API: no usa una librería
+  que descargue/decodifique de nuevo el MP3 o cambie su escala. Tags, carátulas,
+  FFmpeg y persistencia siguen en .NET. Cola en memoria por pestaña; ninguna
+  sincronización en vivo entre las dos interfaces. M3U y marcas compartidos.
+  Host .NET 10 en `5051`, proxy de `/api` completo y `/rest` GET, miniaturas
+  compartidas con Blazor; mismo origen para audio y CRUD, sin añadir CORS.
+  Perfil VS **DJ Tracks (Api + React)**; `npm run dev` opcional en `5173`.
+  Build y publish integrados, Node 24+ solo para desarrollo/compilación.
+  Override Docker opt-in `compose.react.yml`, sin cambiar el despliegue Blazor.
+  **Estado:** aceptada y cerrada por petición del usuario del 30/11/2026,
+  con autorización expresa de integración en `develop` mediante el PR #29.
+  Aceptación global, sin desglose de pruebas manuales. Checklist,
+  comprobaciones y limitaciones conservadas en `VALIDACIONES.md`.
 
 ## Aclaraciones confirmadas
 
