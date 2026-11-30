@@ -14,7 +14,9 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   publicación y validación real de GHCR y Ubuntu permanecen pendientes.
 - **React por defecto en Compose GHCR: pendiente de validación e integración**:
   el 30/11/2026 se solicita exponer también React; esta revisión inicia ambas
-  interfaces con el Compose base. No se ha autorizado su merge.
+  interfaces con el Compose base; PR
+  [#31](https://github.com/dgomezc/dj-tracks/pull/31) hacia `develop`.
+  No se ha autorizado su merge.
 - **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
   Integración en `develop` mediante el PR
   [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
