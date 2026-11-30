@@ -297,11 +297,13 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   El 26/11/2026 el usuario acepta la fase y autoriza el merge: indica que no
   ve playlists ni carátulas en Tempus y que lo demás funciona bien. Las
   carátulas web y Subsonic se abordan en una tarea separada, validada por el
-  usuario con merge autorizado; la incidencia de playlists sigue pendiente.
+  usuario con merge autorizado; la incidencia de playlists se aborda después.
   Revisión del 30/11/2026: el catálogo reutiliza las duraciones `#EXTINF` del
   M3U y solo resuelve archivos con duración desconocida; no lee todos los tags
   al listar playlists. El detalle conserva la resolución completa. Corrección
-  comprobada con datos sintéticos, pendiente de validar con Tempus real.
+  comprobada con datos sintéticos y aceptada globalmente por el usuario el
+  30/11/2026 («De momento todo Ok»), con autorización expresa de merge.
+  No se detallan pruebas individuales ni la versión del cliente utilizado.
   Véase `VALIDACIONES.md` para el alcance y las limitaciones.
 
 ## Aclaraciones confirmadas

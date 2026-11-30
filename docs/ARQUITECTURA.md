@@ -746,6 +746,8 @@ web cargan miniaturas de forma diferida desde la UI, que consulta la API por
 HTTP; no exponen al navegador la dirección interna de la API. El usuario ha
 probado Tempus y Docker y ha comunicado que no ve playlists ni carátulas en
 Tempus; posteriormente confirma que la corrección de carátulas funciona y
-autoriza su merge. La incidencia de playlists sigue pendiente por separado.
+autoriza su merge. La corrección posterior del catálogo de playlists fue
+aceptada globalmente por el usuario el 30/11/2026 con autorización de merge,
+sin detalle de pruebas individuales ni de la versión del cliente.
 Ver instrucciones concretas en `README.md`; no hay migración automática ni
 formatos nuevos de persistencia.

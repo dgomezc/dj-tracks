@@ -157,9 +157,9 @@ La UI/API no están protegidas por esta autenticación. Limita el acceso a
 LAN/VPN y usa HTTPS cuando sea posible: los tokens de URL pueden reutilizarse
 si se interceptan o registran.
 
-Sigue pendiente la incidencia comunicada de playlists no visibles en Tempus.
-La revisión del catálogo evita abrir los MP3 con duración `#EXTINF` conocida
-al listar playlists; falta confirmar el resultado en el cliente real. Las
+La corrección del catálogo de playlists fue aceptada globalmente por el usuario
+el 30/11/2026. Evita abrir los MP3 con duración `#EXTINF` conocida
+al listar playlists. Las
 duraciones desconocidas y el detalle de una playlist todavía requieren leer
 sus archivos; los fallos se devuelven explícitamente.
 Las carátulas web y Subsonic ya están corregidas y validadas. Se ofrecen

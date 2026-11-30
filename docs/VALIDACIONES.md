@@ -7,12 +7,14 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
-- **Catálogo de playlists de Tempus: corrección pendiente de validación del usuario**.
+- **Catálogo de playlists de Tempus: aceptado y merge autorizado**.
   Rama `fix/playlists-tempus`, desde `develop` con el PR #27 integrado;
   PR [#28](https://github.com/dgomezc/dj-tracks/pull/28) hacia `develop`.
   El catálogo Subsonic reutiliza las duraciones del M3U y
-  solo lee tags cuando no están disponibles. No se ha ejecutado Tempus ni
-  confirmado que esta sea la causa concreta de la instalación del usuario.
+  solo lee tags cuando no están disponibles. El 30/11/2026 el usuario confirma
+  «De momento todo Ok, mezcla los cambios y dime los siguientes pasos.».
+  Aceptación global y autorización expresa de merge, sin desglose de pruebas.
+  El agente no ha ejecutado Tempus ni confirmado la causa concreta original.
 - **Corrección de listados completos y carga progresiva: validadas e integradas**.
   Las tablas de Tracks, Sessions y Remember muestran todos los MP3 recibidos,
   sin limitarse a los cinco primeros. Incluye los resultados filtrados de Tracks.
@@ -29,7 +31,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   `dceec4b2`. PR [#26](https://github.com/dgomezc/dj-tracks/pull/26)
   hacia `develop`. El 26/11/2026 el usuario confirma «Funciona todo» y
   autoriza el merge; no detalla los resultados de cada comprobación. La
-  incidencia de playlists en Tempus se mantiene separada y sin resolver.
+  incidencia de playlists en Tempus se abordó después en el PR #28,
+  aceptado globalmente el 30/11/2026 con autorización de merge.
 - **F6.2: aceptada con incidencias conocidas y mergeada**:
   rama `fase/f6-2-subsonic`, desde `develop`; PR
   [#24](https://github.com/dgomezc/dj-tracks/pull/24) hacia `develop`.
@@ -37,7 +40,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   Tempus; indica que lo demás funciona bien, da por finalizada la fase y
   autoriza el merge. Pide las carátulas de Tracks, Sessions y Remember en
   los listados web y en Subsonic como tarea separada. La incidencia de
-  playlists permanece pendiente, sin atribuirle una causa ni una solución.
+  playlists se abordó después en el PR #28; el usuario acepta esa revisión
+  el 30/11/2026 y autoriza el merge, sin detallar sus comprobaciones.
 - **Revisión de rutas integrada y validada globalmente por el usuario**:
   rama `dgomezc-configuracion-de-carpetas`, desde `develop` con F2.3 integrada.
   PR [#25](https://github.com/dgomezc/dj-tracks/pull/25) mergeado en
@@ -135,9 +139,9 @@ mediciones de rendimiento ni detalles del almacenamiento utilizado.
 
 ## Revisión: catálogo de playlists de Tempus (30/11/2026)
 
-**Estado:** corrección implementada, pendiente de validación del usuario.
-Su confirmación global anterior corresponde a los listados y rutas; no valida
-esta revisión posterior ni demuestra resuelta la incidencia de Tempus.
+**Estado:** aceptada globalmente por el usuario y merge autorizado el 30/11/2026:
+«De momento todo Ok, mezcla los cambios y dime los siguientes pasos.».
+No se atribuyen al usuario pruebas individuales ni una versión concreta del cliente.
 
 **Diagnóstico reproducido:** el listado web devuelve dos playlists mientras
 `getPlaylists` falla todo el catálogo si alguna referencia tiene un MP3 ausente,
@@ -168,7 +172,9 @@ la LAN/VPN accesibles y el firewall correspondiente. En Docker, reconstruir
 con `docker compose up -d --build` y usar `http://IP_DEL_SERVIDOR:5050`
 o el `UI_PORT` configurado. No exponer la API/BD directamente.
 
-**Pendiente del usuario (nuevo y regresión):**
+**Checklist de la entrega (nuevo y regresión):** aceptada globalmente; las
+casillas conservan las comprobaciones propuestas, sin resultados individuales
+detallados por el usuario.
 
 - [ ] Con una playlist manual y otra automática visibles en la web, actualizar
   el catálogo de Tempus: aparecen ambas con nombre y número de canciones.
@@ -200,8 +206,8 @@ diferir de los tags actuales. Sigue leyendo los MP3 sin duración conocida y los
 nuevos que una automática incorpora al M3U. M3U inválidos, almacenamiento
 inaccesible o duración desconocida imposible de resolver siguen siendo errores
 explícitos, no catálogos parciales. Abrir una playlist sigue leyendo sus MP3.
-El cliente puede no presentar los errores Subsonic. Falta confirmar el
-resultado con Tempus y el almacenamiento reales.
+El cliente puede no presentar los errores Subsonic. La aceptación global del
+usuario no aporta versión del cliente, mediciones ni detalle del almacenamiento.
 
 ## Carátulas en los listados y Subsonic
 
