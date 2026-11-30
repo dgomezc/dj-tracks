@@ -7,12 +7,16 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
-- **Imagen única GHCR: preparación pendiente de validación**: rama
-  `dgomezc-imagen-unica-ghcr`, incorporando `develop` y React; PR
-  [#30](https://github.com/dgomezc/dj-tracks/pull/30) hacia `develop`.
+- **Imagen única GHCR: integrada, publicación pendiente de validación**: PR
+  [#30](https://github.com/dgomezc/dj-tracks/pull/30) mergeado en `develop`.
   El 30/11/2026 el usuario pide «mezcla todo en la rama principal y finaliza
   las tareas»; se aclara el destino `develop` y el alcance GHCR. La
   publicación y validación real de GHCR y Ubuntu permanecen pendientes.
+- **React por defecto en Compose GHCR: pendiente de validación e integración**:
+  el 30/11/2026 se solicita exponer también React; esta revisión inicia ambas
+  interfaces con el Compose base; PR
+  [#31](https://github.com/dgomezc/dj-tracks/pull/31) hacia `develop`.
+  No se ha autorizado su merge.
 - **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
   Integración en `develop` mediante el PR
   [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
@@ -78,7 +82,7 @@ paquete y guardar su digest. En Ubuntu amd64 con Docker/Compose, obtener
 `compose.ghcr.yml` y `.env.example` de esa misma etiqueta; preparar `.env`,
 cuatro carpetas existentes y permisos UID 1654. Arrancar con
 `docker compose -f compose.ghcr.yml up -d` y abrir
-`http://IP_DEL_SERVIDOR:5050` desde LAN/VPN.
+`http://IP_DEL_SERVIDOR:5050` y `http://IP_DEL_SERVIDOR:5051` desde LAN/VPN.
 
 **Pendiente del usuario:**
 
@@ -87,10 +91,10 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Ejecución manual con etiqueta Git existente, preferiblemente tras un
   fallo de publicación; una versión inexistente o inválida falla. No mover ni
   reutilizar etiquetas publicadas.
-- [ ] Compose sin fuentes: `db` saludable, `api` y `ui` activos, solo UI
-  publicada; bibliotecas, carátulas, interactividad, audio y seek funcionan.
-- [ ] Con `compose.ghcr.react.yml`, abrir React en el puerto 5051 y comprobar
-  bibliotecas, reproducción y Subsonic; comparte API y datos con Blazor.
+- [ ] Compose sin fuentes: `db` saludable, `api`, `ui` y `react` activos;
+  puertos 5050 y 5051 publicados, API/BD sin puertos del host.
+- [ ] En ambas UI comprobar bibliotecas, carátulas, interactividad, audio,
+  seek y Subsonic; React comparte API y datos con Blazor.
 - [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,
   marcas, caché de ondas y claves persisten al recrear contenedores.
 - [ ] Tempus conecta por URL de UI; comprobar audio, carátulas y playlists.
@@ -98,7 +102,7 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
   comprobaciones; ensayar rollback con datos compatibles en un entorno de
   prueba. Cambiar la imagen no revierte migraciones ni datos.
 
-**Comprobaciones del agente:** `dotnet build DjTracks.slnx` correcto con Node
+**Comprobaciones de la revisión original:** `dotnet build DjTracks.slnx` correcto con Node
 24 aislado; npm avisó de que ESLint 9 ya no tiene soporte. Ambos modelos
 Compose son válidos y la imagen común `linux/amd64` se construyó localmente.
 En Docker Desktop, con datos sintéticos aislados, PostgreSQL estaba saludable
@@ -106,6 +110,15 @@ y API, Blazor y React arrancaron. Se comprobaron HTML y recursos de ambas UI,
 consulta de API desde React, audio Range 206 y ping Subsonic autenticado a
 través de ambas UI, y UID 1654 en React. No se ha comprobado interactividad
 visual, publicación en GitHub, descarga GHCR ni despliegue en Ubuntu.
+
+**Comprobaciones de esta revisión:** `dotnet build DjTracks.slnx
+-p:BuildReact=false` correcto con SPA previamente compilada; Compose comprobado
+con puertos por defecto 5050/5051 y personalizados, sin puertos de API/BD.
+En Docker Desktop, con datos sintéticos aislados y el Compose base: DB
+saludable, API y ambas UI activas como UID 1654; HTML y recursos de ambas UI,
+consulta de API desde React, audio Range 206 y ping Subsonic autenticado a
+través de ambas UI. No se ha comprobado interactividad visual, publicación en
+GitHub, descarga GHCR ni despliegue en Ubuntu.
 ## F7.1 UI alternativa React
 
 **Estado:** aceptada y cerrada por petición del usuario del 30/11/2026, con

@@ -82,6 +82,20 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  react:
+    image: ${DJ_TRACKS_IMAGE:?Define DJ_TRACKS_IMAGE en .env}
+    working_dir: /app/react
+    command: ["dotnet", "DjTracks.React.dll"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ApiBaseUrl: http://api:8080/
+    ports:
+      - "${REACT_PORT:-5051}:8080"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   statistics:
   ui-keys:
