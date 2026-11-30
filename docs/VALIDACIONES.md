@@ -103,7 +103,7 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Reejecutar la publicación por número de PR: conserva versión y resumen,
   no sobrescribe la imagen ni duplica el comentario. Probar un fallo parcial
   controlado antes de la publicación y confirmar la recuperación.
-- [ ] Compose sin fuentes: `db` saludable y un único contenedor `app` activo;
+- [ ] Compose sin fuentes: `dj-tracks_db` saludable y un único contenedor `app` activo;
   puertos 5050 y 5051 publicados, API/BD sin puertos del host. Comprobar que
   `app` usa UID 1654 y que la API no acepta conexiones de otro contenedor.
 - [ ] En ambas UI comprobar bibliotecas, carátulas, interactividad, audio,
@@ -136,6 +136,9 @@ audio Range y ping Subsonic por ambas UI. También verificó `docker run`,
 metadatos con HTML escapado, conflictos de puertos por variables globales,
 parada limpia, fallo del contenedor al terminar cada uno de los tres procesos
 y reinicio automático con `restart: unless-stopped`.
+Tras renombrar el servicio PostgreSQL a `dj-tracks_db`, ambos Compose se
+validaron de nuevo y se comprobó su resolución DNS y conexión autenticada
+desde otro contenedor, con base efímera y sin modificar volúmenes existentes.
 No se ha probado visualmente ni desplegado en Ubuntu.
 
 **Comprobaciones de la revisión original:** `dotnet build DjTracks.slnx` correcto con Node

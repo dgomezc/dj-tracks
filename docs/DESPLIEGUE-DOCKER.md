@@ -19,14 +19,14 @@ anterior; el contenedor unificado aún no está publicado ni validado en Ubuntu.
   Navegador y Tempus: IP_DEL_SERVIDOR:5050 (Blazor) o :5051 (React)
                          |
              +-----------v------------+       +------------------+
-             | app: Blazor + React    |------>| db: PostgreSQL   |
+             | app: Blazor + React    |------>| dj-tracks_db     |
              | y API en loopback      |       | estadísticas     |
              +-----------+------------+       +------------------+
                          |
               Bibliotecas y datos del servidor
 ```
 
-Compose inicia `app` y `db`. **Subsonic forma parte de la API dentro de
+Compose inicia `app` y `dj-tracks_db`. **Subsonic forma parte de la API dentro de
 `app`**; no hay otro contenedor de aplicación. Ambas UI tienen su puerto
 publicado; la API solo escucha en loopback y PostgreSQL no publica puertos.
 
@@ -152,9 +152,9 @@ docker compose ps
 
 El primer comando valida la configuración sin imprimir secretos. El segundo
 construye la imagen e inicia la aplicación y PostgreSQL; la primera
-vez puede tardar varios minutos. El tercero muestra su estado: `db` y
-`app` deben estar en ejecución y `db` debe aparecer saludable. Compruebe los
-errores con `docker compose logs --tail=100 app` o `db`.
+vez puede tardar varios minutos. El tercero muestra su estado: `dj-tracks_db` y
+`app` deben estar en ejecución y `dj-tracks_db` debe aparecer saludable. Compruebe los
+errores con `docker compose logs --tail=100 app` o `dj-tracks_db`.
 Los logs pueden contener información sensible; revíselos antes de
 compartirlos.
 

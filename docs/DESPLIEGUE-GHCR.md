@@ -153,14 +153,14 @@ docker compose -f compose.ghcr.yml up -d
 docker compose -f compose.ghcr.yml ps
 ```
 
-`db` debe estar saludable y `app` en ejecución. Abre
+`dj-tracks_db` debe estar saludable y `app` en ejecución. Abre
 `http://IP_DEL_SERVIDOR:5050` para Blazor y `http://IP_DEL_SERVIDOR:5051`
 para React, o los puertos elegidos en `UI_PORT` y `REACT_PORT`: explora las
 tres bibliotecas, reproduce y comprueba la interactividad en ambas; en
 Configuración usa **Probar conexión**. Desde Tempus usa una de esas URL base
 y las credenciales Subsonic. Verifica reproducción, carátulas y playlists.
 Los logs se consultan con `docker compose -f compose.ghcr.yml logs --tail=100 app`
-o `db`; pueden contener datos sensibles.
+o `dj-tracks_db`; pueden contener datos sensibles.
 
 El supervisor configura los puertos **internos** 8080 (Blazor), 8081 (React)
 y `127.0.0.1:8082` (API); no es necesario configurar `ApiBaseUrl` ni las
@@ -171,7 +171,7 @@ por Compose para la aplicación.
 
 Para arrancar la imagen sin Compose para la aplicación, mantén PostgreSQL
 disponible en la red Docker y configura las mismas rutas y variables. Por
-ejemplo, con `db` ya saludable en la red creada por el Compose anterior y sin
+ejemplo, con `dj-tracks_db` ya saludable en la red creada por el Compose anterior y sin
 `app` ocupando los puertos:
 
 ```bash
@@ -180,7 +180,7 @@ set -a; . ./.env; set +a
 docker run -d --name dj-tracks-manual --network dj-tracks_default \
   -p "${UI_PORT:-5050}:8080" -p "${REACT_PORT:-5051}:8081" \
   -e ASPNETCORE_ENVIRONMENT=Production \
-  -e "ConnectionStrings__Statistics=Host=db;Database=djtracks;Username=djtracks;Password=$POSTGRES_PASSWORD" \
+  -e "ConnectionStrings__Statistics=Host=dj-tracks_db;Database=djtracks;Username=djtracks;Password=$POSTGRES_PASSWORD" \
   -e "Subsonic__Username=$SUBSONIC_USERNAME" -e "Subsonic__Password=$SUBSONIC_PASSWORD" \
   -e Paths__Tracks=/music/Tracks -e Paths__Sessions=/music/Sessions \
   -e Paths__Remember=/music/Remember -e Paths__Data=/dj-tracks-data \
@@ -207,12 +207,16 @@ de `.env`, `DJ_TRACKS_DATA_PATH`, las bibliotecas si corresponde, la base de
 estadísticas y el volumen `dj-tracks_ui-keys`. Guarda el digest anterior y la
 versión anterior de `compose.ghcr.yml`. Protege la copia: incluye secretos y
 claves. Por ejemplo, en el directorio de despliegue y con espacio suficiente:
+estos comandos corresponden al Compose unificado. Si aún utilizas el Compose
+de `v1.0.0`, sustituye `stop app` por `stop ui react api`,
+`exec -T dj-tracks_db` por `exec -T db` y `start app` por
+`start api ui react` mientras uses esos archivos antiguos.
 
 ```bash
 export DJ_TRACKS_BACKUP_IMAGE=ghcr.io/dgomezc/dj-tracks@sha256:<digest-real>
 mkdir -m 700 backup
 docker compose -f compose.ghcr.yml stop app
-docker compose -f compose.ghcr.yml exec -T db pg_dump -U djtracks djtracks > backup/statistics.sql
+docker compose -f compose.ghcr.yml exec -T dj-tracks_db pg_dump -U djtracks djtracks > backup/statistics.sql
 cp -p .env compose.ghcr.yml backup/
 sudo tar -C /srv -czf "$PWD/backup/dj-tracks-data.tar.gz" dj-tracks-data
 docker run --rm --user 0 -v dj-tracks_ui-keys:/source:ro -v "$PWD/backup:/backup" \

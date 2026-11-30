@@ -593,13 +593,13 @@ termina inesperadamente, los demás se detienen y el contenedor falla.
 Blazor escucha en 8080 y React en 8081, publicados en 5050 y 5051 por defecto.
 La API escucha exclusivamente en `127.0.0.1:8082`; solo PostgreSQL está en
 otro contenedor. Los dos puertos del host son configurables.
-`db` sigue usando PostgreSQL 17. El workflow
+`dj-tracks_db` sigue usando PostgreSQL 17. El workflow
 publica para `linux/amd64` el commit mergeado de cada PR y conserva versión,
 revisión y resumen en los metadatos OCI. El mismo `release-info.json` se copia
 en la imagen y lo leen ambos hosts UI localmente; las novedades se presentan
 como texto. Sin metadatos de imagen, el desarrollo se identifica explícitamente.
 El supervisor fija `ApiBaseUrl=http://127.0.0.1:8082/` en ambas interfaces;
-solo `db` se resuelve en la red Docker para la conexión de estadísticas.
+solo `dj-tracks_db` se resuelve en la red Docker para la conexión de estadísticas.
 La BD es nueva e independiente de la utilizada en desarrollo en el NAS.
 La migración de F5.1 se aplica mediante el servicio de arranque existente;
 Compose espera a que PostgreSQL esté disponible antes de iniciar `app`.

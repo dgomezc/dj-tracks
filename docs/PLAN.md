@@ -254,7 +254,7 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   migraciones; no registra una escucha por cargar estadísticas.
 
 ### Bloque 6 — Cierre
-- **F6.1 Docker**: imagen de aplicación con FFmpeg, Compose (`db`, `app`) y despliegue en Ubuntu Server.
+- **F6.1 Docker**: imagen de aplicación con FFmpeg, Compose (`dj-tracks_db`, `app`) y despliegue en Ubuntu Server.
   Decisiones confirmadas el 12/11/2026: PostgreSQL nuevo en contenedor, sin
   sustituir ni importar automáticamente la BD del NAS; una única URL pública
   para interfaz y audio. API/PostgreSQL quedan sin puertos publicados.

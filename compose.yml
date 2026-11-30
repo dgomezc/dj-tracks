@@ -1,7 +1,7 @@
 name: dj-tracks
 
 services:
-  db:
+  dj-tracks_db:
     image: postgres:17-bookworm
     environment:
       POSTGRES_DB: djtracks
@@ -22,7 +22,7 @@ services:
       dockerfile: Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Statistics: Host=db;Database=djtracks;Username=djtracks;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      ConnectionStrings__Statistics: Host=dj-tracks_db;Database=djtracks;Username=djtracks;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       Subsonic__Username: ${SUBSONIC_USERNAME:-}
       Subsonic__Password: ${SUBSONIC_PASSWORD:-}
       Paths__Tracks: /music/Tracks
@@ -58,7 +58,7 @@ services:
         bind:
           create_host_path: false
     depends_on:
-      db:
+      dj-tracks_db:
         condition: service_healthy
     restart: unless-stopped
 

@@ -43,13 +43,13 @@ las funciones que soliciten.</p>
 <pre><code class="language-text">  Navegador y Tempus: IP_DEL_SERVIDOR:5050 (Blazor) o :5051 (React)
                          |
              +-----------v------------+       +------------------+
-             | app: Blazor + React    |------&gt;| db: PostgreSQL   |
+             | app: Blazor + React    |------&gt;| dj-tracks_db     |
              | y API en loopback      |       | estadísticas     |
              +-----------+------------+       +------------------+
                          |
               Bibliotecas y datos del servidor
 </code></pre>
-<p>Compose inicia <code>app</code> y <code>db</code>. <strong>Subsonic forma parte de
+<p>Compose inicia <code>app</code> y <code>dj-tracks_db</code>. <strong>Subsonic forma parte de
 la API dentro de <code>app</code></strong>; no hay otro contenedor de aplicación.
 Ambas UI tienen su puerto publicado; la API solo escucha en loopback y
 PostgreSQL no publica puertos.</p>
@@ -190,9 +190,9 @@ docker compose ps
 </code></pre>
 <p>El primer comando valida la configuración sin imprimir secretos. El segundo
 construye la imagen e inicia la aplicación y PostgreSQL; la primera
-vez puede tardar varios minutos. El tercero muestra su estado: <code>db</code> y
-<code>app</code> deben estar en ejecución y <code>db</code> debe aparecer saludable. Compruebe los
-errores con <code>docker compose logs --tail=100 app</code> o <code>db</code>.
+vez puede tardar varios minutos. El tercero muestra su estado: <code>dj-tracks_db</code> y
+<code>app</code> deben estar en ejecución y <code>dj-tracks_db</code> debe aparecer saludable. Compruebe los
+errores con <code>docker compose logs --tail=100 app</code> o <code>dj-tracks_db</code>.
 Los logs pueden contener información sensible; revíselos antes de
 compartirlos.</p>
 <p>Abra <code>http://IP_DEL_SERVIDOR:5050</code> (Blazor) y
