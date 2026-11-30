@@ -139,6 +139,11 @@ o recargar, sin sincronización en tiempo real.
 
 ## Despliegue con Docker en Ubuntu
 
+Para instalar **sin clonar ni compilar** usando la imagen de GHCR, consulta
+[publicación y despliegue GHCR](docs/DESPLIEGUE-GHCR.md). La publicación y
+validación de esa alternativa están pendientes.
+
+La opción siguiente construye las imágenes localmente desde el código fuente.
 Para una guía paso a paso con conexión de clientes, consulte el tutorial
 [Markdown](docs/DESPLIEGUE-DOCKER.md) o [HTML](docs/DESPLIEGUE-DOCKER.html).
 
