@@ -11,6 +11,7 @@ Reproductor autoalojado de música electrónica (Tracks, Sessions, Remember). Se
 | Backend | ASP.NET Minimal API + Vertical Slices (`src/DjTracks.Api/Features/<Feature>`) |
 | Proyectos | `Api`, `UI`, `Domain`, `Infrastructure` (ya creados en `DjTracks.slnx`) |
 | Biblioteca musical | Sin BD: se lee del sistema de ficheros (carpetas = año/estilo) |
+| Carga de listados web (30/11/2026) | Primero nombres y carpetas, sin abrir los MP3; después metadatos en segundo plano con hasta cuatro peticiones paralelas y carátulas diferidas independientes. Incluye filtros de Tracks; sin paginación ni cambios en el comportamiento de otros clientes. |
 | Playlists | Un fichero M3U por playlist en la carpeta configurable, guardado automáticamente en cada cambio; legible por otros reproductores |
 | PostgreSQL | Solo estadísticas (reproducciones). EF Core + Npgsql |
 | Tags/carátula | TagLibSharp (lectura de tags y carátula incrustada) |

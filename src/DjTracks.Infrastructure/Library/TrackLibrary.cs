@@ -6,7 +6,8 @@ namespace DjTracks.Infrastructure.Library;
 public sealed class TrackLibrary
 {
     // year y style llegan validados como nombres de carpeta (GetTracksRequestValidator).
-    public Result<TrackListing> Browse(string root, string? year, string? style, CancellationToken ct)
+    public Result<TrackListing> Browse(string root, string? year, string? style, CancellationToken ct,
+        bool includeMetadata = true)
     {
         var directory = new DirectoryInfo(root);
         foreach (var name in new[] { year, style }.OfType<string>())
@@ -30,7 +31,7 @@ public sealed class TrackLibrary
             return new TrackListing(year, style, folders, []);
         }
 
-        return new TrackListing(year, style, [], ReadTracks(directory, ct));
+        return new TrackListing(year, style, [], ReadTracks(directory, ct, includeMetadata));
     }
 
     public Result<FileStream> OpenTrack(string root, string year, string style, string fileName,
@@ -155,7 +156,8 @@ public sealed class TrackLibrary
         return references.ToArray();
     }
 
-    public Result<TrackListing> Search(string root, TrackFilter filter, CancellationToken ct)
+    public Result<TrackListing> Search(string root, TrackFilter filter, CancellationToken ct,
+        bool includeMetadata = true)
     {
         var selectedYears = filter.Years.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var selectedGroups = filter.Groups.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -197,7 +199,7 @@ public sealed class TrackLibrary
                         && (substyle is null || !selectedSubstyles.Contains(substyle))))
                     continue;
 
-                tracks.AddRange(ReadTracks(styleDirectory, ct));
+                tracks.AddRange(ReadTracks(styleDirectory, ct, includeMetadata));
             }
         }
 
@@ -212,12 +214,16 @@ public sealed class TrackLibrary
     private static bool IsRegularEntry(FileSystemInfo entry) =>
         (entry.Attributes & FileAttributes.ReparsePoint) == 0;
 
-    internal static TrackFile[] ReadTracks(DirectoryInfo directory, CancellationToken ct)
+    internal static TrackFile[] ReadTracks(DirectoryInfo directory, CancellationToken ct,
+        bool includeMetadata = true)
     {
         List<TrackFile> tracks = [];
         foreach (var file in AudioFiles(directory))
         {
-            tracks.Add(ReadTrack(file, ct));
+            ct.ThrowIfCancellationRequested();
+            tracks.Add(includeMetadata ? ReadTrack(file, ct)
+                : new(file.Name, null, [], null, null, null,
+                    file.Directory?.Parent?.Name, file.Directory?.Name, MetadataPending: true));
         }
         return tracks.ToArray();
     }
@@ -228,12 +234,12 @@ public sealed class TrackLibrary
                 && file.Extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase))
             .OrderBy(file => file.Name, StringComparer.OrdinalIgnoreCase);
 
-    internal static TrackFile ReadTrack(FileInfo file, CancellationToken ct)
+    public static TrackFile ReadTrack(FileInfo file, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         try
         {
-            using var audio = TagLib.File.Create(file.FullName);
+            using var audio = TagLib.File.Create(file.FullName, TagLib.ReadStyle.Average | TagLib.ReadStyle.PictureLazy);
             return new(file.Name, audio.Tag.Title, audio.Tag.Performers,
                 audio.Tag.Album, audio.Properties.Duration.TotalSeconds, null,
                 file.Directory?.Parent?.Name, file.Directory?.Name);

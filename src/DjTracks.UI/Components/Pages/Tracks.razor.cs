@@ -130,7 +130,7 @@ public partial class Tracks
                 return;
 
             var url = _appliedFilter is null ? "api/library/tracks" : "api/library/tracks/search";
-            List<string> query = [];
+            List<string> query = ["includeMetadata=false"];
             if (_appliedFilter is null)
             {
                 AddQuery(query, "year", _year);
@@ -187,18 +187,6 @@ public partial class Tracks
 
     private static string SelectionSummary(string[] values, string emptyText) =>
         values.Length == 0 ? emptyText : string.Join(", ", values);
-
-    private static string Display(string? value) => string.IsNullOrWhiteSpace(value) ? "Sin datos" : value;
-
-    private static string Duration(double? seconds)
-    {
-        if (seconds is null)
-            return "Sin datos";
-        var duration = TimeSpan.FromSeconds(seconds.Value);
-        return duration.TotalHours >= 1
-            ? $"{(int)duration.TotalHours}:{duration.Minutes:00}:{duration.Seconds:00}"
-            : $"{(int)duration.TotalMinutes}:{duration.Seconds:00}";
-    }
 
     private static IEnumerable<SelectOption<string>> ToOptions(IEnumerable<string>? values) =>
         values?.Select(value => new SelectOption<string>(value, value)) ?? [];

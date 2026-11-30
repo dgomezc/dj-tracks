@@ -2,7 +2,8 @@ using DjTracks.Api.Shared;
 
 namespace DjTracks.Api.Features.Library.GetFilteredTracks;
 
-public sealed record GetFilteredTracksRequest(string[]? Year, string[]? Group, string[]? Substyle);
+public sealed record GetFilteredTracksRequest(string[]? Year, string[]? Group, string[]? Substyle,
+    bool IncludeMetadata = true);
 
 public static class GetFilteredTracksEndpoint
 {

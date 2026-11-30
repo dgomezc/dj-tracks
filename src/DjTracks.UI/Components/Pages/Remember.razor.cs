@@ -37,7 +37,10 @@ public partial class Remember
         try
         {
             var result = await Http.GetForResultAsync<RememberListing>(
-                QueryHelpers.AddQueryString("api/library/remember", "category", category), Logger);
+                QueryHelpers.AddQueryString("api/library/remember", new Dictionary<string, string?>
+                {
+                    ["category"] = category, ["includeMetadata"] = "false"
+                }), Logger);
             if (result.IsFailed)
                 _error = result.Errors[0].Message;
             else
@@ -61,15 +64,4 @@ public partial class Remember
             Player.Play(audioUrl, waveformUrl, artworkUrl, file, rememberCategory: _category);
     }
 
-    private static string Display(string? value) => string.IsNullOrWhiteSpace(value) ? "Sin datos" : value;
-
-    private static string Duration(double? seconds)
-    {
-        if (seconds is null)
-            return "Sin datos";
-        var duration = TimeSpan.FromSeconds(seconds.Value);
-        return duration.TotalHours >= 1
-            ? $"{(int)duration.TotalHours}:{duration.Minutes:00}:{duration.Seconds:00}"
-            : $"{(int)duration.TotalMinutes}:{duration.Seconds:00}";
-    }
 }

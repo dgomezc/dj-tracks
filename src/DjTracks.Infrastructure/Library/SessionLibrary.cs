@@ -6,10 +6,11 @@ namespace DjTracks.Infrastructure.Library;
 
 public sealed class SessionLibrary(TrackLibrary tracks)
 {
-    public Result<SessionListing> Browse(string root, string? year, string? session, CancellationToken ct)
+    public Result<SessionListing> Browse(string root, string? year, string? session, CancellationToken ct,
+        bool includeMetadata = true)
     {
         // Ambas bibliotecas tienen dos niveles de carpetas antes de los MP3.
-        var result = tracks.Browse(root, year, session, ct);
+        var result = tracks.Browse(root, year, session, ct, includeMetadata);
         if (result.IsFailed)
             return result.ToResult();
 

@@ -25,13 +25,14 @@ public sealed class RememberLibrary
         return references.ToArray();
     }
 
-    public Result<RememberListing> Browse(string root, string category, CancellationToken ct)
+    public Result<RememberListing> Browse(string root, string category, CancellationToken ct,
+        bool includeMetadata = true)
     {
         var directory = ResolveCategory(root, category);
         if (directory.IsFailed)
             return directory.ToResult();
 
-        return new RememberListing(category, TrackLibrary.ReadTracks(directory.Value, ct)
+        return new RememberListing(category, TrackLibrary.ReadTracks(directory.Value, ct, includeMetadata)
             .Select(file => file with { Year = null, Style = null }).ToArray());
     }
 

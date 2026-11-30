@@ -21,6 +21,35 @@ genéricos, sin clientes HTTP intermedios ni clases de errores por feature.
 
 La UI **nunca** referencia Infrastructure ni la API: solo se comunica por HTTP.
 
+### Carga progresiva de los listados web
+
+Tracks (también filtros), Sessions y Remember solicitan `includeMetadata=false`:
+se enumeran los archivos sin abrir MP3 y `TrackFile.MetadataPending` distingue
+tags pendientes de tags ausentes. Sin ese parámetro se mantiene la respuesta
+completa, también para los consumidores internos/Subsonic.
+
+`LibraryFileTable` comparte las columnas y la carga posterior de las tres
+bibliotecas. Después del primer render interactivo (`OnAfterRenderAsync`) llama
+por HTTP a `GET /api/library/metadata`, en grupos de hasta cuatro peticiones
+paralelas. Cada grupo completado actualiza la tabla sin limitar sus filas.
+El slice `GetTrackMetadata` valida biblioteca y segmentos, resuelve el archivo
+con las bibliotecas existentes y reutiliza `TrackLibrary.ReadTrack`. No modifica
+archivos ni añade caché/BD. La lectura de tags usa `ReadStyle.PictureLazy` de
+TagLibSharp para no cargar el contenido de las imágenes incrustadas.
+Errores individuales se muestran junto al fichero;
+los tags ausentes solo muestran «Sin datos» una vez leídos.
+
+Cada listado se identifica por su array original: al cambiar carpeta/filtros,
+recargar o salir se destruye la tabla y se cancelan sus peticiones pendientes,
+sin aplicar respuestas antiguas. Las miniaturas usan peticiones independientes
+con `loading="lazy"` y `decoding="async"`, sin esperar a los tags. Se incorporan
+tras el primer render interactivo, no durante prerender, para que las imágenes
+lentas no ocupen las conexiones del navegador antes de iniciar Blazor.
+Reproducir/encolar no espera a los metadatos: `AudioPlayerState.UpdateDetails`
+completa las entradas pendientes sin cambiar el audio ni `PlaybackVersion`.
+Si se abandona el listado, `NowPlaying` obtiene los tags de la entrada activa
+pendiente para que no quede incompleta al reproducirla desde la cola.
+
 ## 2. Flujo de una llamada
 
 ```

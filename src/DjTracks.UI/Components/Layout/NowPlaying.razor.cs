@@ -18,6 +18,8 @@ public partial class NowPlaying
     private bool _loading;
     private bool _disposed;
     private long _requestVersion;
+    private Guid? _metadataId;
+    private readonly CancellationTokenSource _metadataCancellation = new();
 
     protected override Task OnInitializedAsync()
     {
@@ -29,7 +31,38 @@ public partial class NowPlaying
 
     private Task ReloadAsync() => RefreshAsync(force: true);
 
-    private async Task RefreshAsync(bool force = false)
+    private Task RefreshAsync(bool force = false) =>
+        Task.WhenAll(RefreshMetadataAsync(), RefreshArtworkAsync(force));
+
+    private async Task RefreshMetadataAsync()
+    {
+        var current = Player.Current;
+        if (_disposed || Compact || current is null || !current.Details.MetadataPending
+            || current.Id == _metadataId)
+            return;
+
+        _metadataId = current.Id;
+        var ct = _metadataCancellation.Token;
+        try
+        {
+            var library = current.RememberCategory is not null ? "Remember"
+                : current.SessionFolder is not null ? "Sessions" : "Tracks";
+            var result = await Http.GetForResultAsync<TrackFile>(TrackMetadataUrl.Create(
+                library, current.Details, current.SessionFolder, current.RememberCategory), Logger, ct);
+            if (ct.IsCancellationRequested)
+                return;
+            Player.UpdateDetails(result.IsSuccess ? result.Value : current.Details with
+            {
+                MetadataPending = false, Warning = result.Errors[0].Message
+            }, current.SessionFolder, current.RememberCategory);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // La ficha ya no está activa.
+        }
+    }
+
+    private async Task RefreshArtworkAsync(bool force)
     {
         if (_disposed)
             return;
@@ -88,5 +121,7 @@ public partial class NowPlaying
     {
         _disposed = true;
         Player.Changed -= OnPlayerChanged;
+        _metadataCancellation.Cancel();
+        _metadataCancellation.Dispose();
     }
 }

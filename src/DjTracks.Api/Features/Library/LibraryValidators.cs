@@ -5,9 +5,31 @@ using DjTracks.Api.Features.Library.GetSessionTracklist;
 using DjTracks.Api.Features.Library.GetRemember;
 using DjTracks.Api.Features.Library.GetFilteredTracks;
 using DjTracks.Api.Features.Library.SessionMarks;
+using DjTracks.Api.Features.Library.GetTrackMetadata;
+using DjTracks.Domain;
 using FluentValidation;
 
 namespace DjTracks.Api.Features.Library;
+
+public sealed class GetTrackMetadataRequestValidator : AbstractValidator<GetTrackMetadataRequest>
+{
+    public GetTrackMetadataRequestValidator()
+    {
+        RuleFor(request => request.Library).Must(library => library is "Tracks" or "Sessions" or "Remember")
+            .WithMessage("Elige Tracks, Sessions o Remember.");
+        RuleFor(request => request.FileName).Must(name => PlaylistTrackReference.IsSegment(name)
+                && name.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase))
+            .WithMessage("El fichero debe ser un nombre de archivo MP3, no una ruta.");
+        RuleFor(request => request.Year).Must(PlaylistTrackReference.IsSegment)
+            .When(request => request.Library is "Tracks" or "Sessions").WithMessage("Año no válido.");
+        RuleFor(request => request.Style).Must(PlaylistTrackReference.IsSegment)
+            .When(request => request.Library == "Tracks").WithMessage("Estilo no válido.");
+        RuleFor(request => request.Session).Must(PlaylistTrackReference.IsSegment)
+            .When(request => request.Library == "Sessions").WithMessage("Sesión no válida.");
+        RuleFor(request => request.Category).Must(category => category is "Cortas" or "Largas")
+            .When(request => request.Library == "Remember").WithMessage("Selecciona Cortas o Largas.");
+    }
+}
 
 public sealed class GetLibrarySummaryRequestValidator : AbstractValidator<GetLibrarySummaryRequest>
 {

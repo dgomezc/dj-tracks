@@ -117,52 +117,11 @@ else if (_listing is not null)
         <h3 class="section-title">
             @(_appliedFilter is null ? $"{_year} / {_style}" : "Resultados filtrados") · @_listing.Tracks.Length canciones
         </h3>
-        <BbDataTable TData="TrackFile" Data="@_listing.Tracks" ShowToolbar="false" ShowPagination="false"
-                     AriaLabel="Canciones" Class="tracks-table">
-            <Columns>
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Carátula" Id="artwork">
-                    <CellTemplate Context="track">
-                        <ArtworkThumbnail Library="tracks" FileName="@track.FileName"
-                                          Year="@(track.Year ?? _year)" Style="@(track.Style ?? _style)" />
-                    </CellTemplate>
-                </BbDataTableColumn>
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Año" Property="@(t => t.Year)"
-                                   Visible="@(_appliedFilter is not null)" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Estilo" Property="@(t => t.Style)"
-                                   Visible="@(_appliedFilter is not null)" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Fichero" Property="@(t => t.FileName)">
-                    <CellTemplate Context="track">
-                        <div class="file-name">@track.FileName</div>
-                        @if (track.Warning is not null)
-                        {
-                            <div class="text-warning text-small" role="status">@track.Warning</div>
-                        }
-                    </CellTemplate>
-                </BbDataTableColumn>
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Título" Property="@(t => Display(t.Title))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Artista"
-                                   Property="@(t => Display(string.Join(", ", t.Artists)))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Álbum" Property="@(t => Display(t.Album))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Duración"
-                                   Property="@(t => Duration(t.DurationSeconds))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Reproducción / cola" Id="actions">
-                    <CellTemplate Context="track">
-                        <div class="row-actions">
-                            <IconButton Label="Reproducir" Icon="play" Variant="ButtonVariant.Default"
-                                        AriaLabel="@($"Reproducir {track.FileName}")" OnClick="() => PlayTrack(track)" />
-                            <IconButton Label="Añadir a la cola" Icon="list-plus"
-                                        AriaLabel="@($"Añadir a la cola {track.FileName}")"
-                                        OnClick="() => PlayTrack(track, enqueue: true)" />
-                            <IconButton Label="Añadir a playlist" Icon="list-music"
-                                        AriaLabel="@($"Añadir a playlist {track.FileName}")" OnClick="() => AddToPlaylistAsync(track)" />
-                        </div>
-                    </CellTemplate>
-                </BbDataTableColumn>
-            </Columns>
-            <EmptyTemplate>
-                @(_appliedFilter is null ? "No hay ficheros MP3 en este estilo." : "No hay canciones que coincidan con los filtros.")
-            </EmptyTemplate>
-        </BbDataTable>
+        <LibraryFileTable @key="_listing.Tracks" Files="@_listing.Tracks" Library="Tracks"
+                          ShowFolders="@(_appliedFilter is not null)" AriaLabel="Canciones"
+                          EmptyMessage="@(_appliedFilter is null ? "No hay ficheros MP3 en este estilo." : "No hay canciones que coincidan con los filtros.")"
+                          OnPlay="@(track => PlayTrack(track))" OnEnqueue="@(track => PlayTrack(track, enqueue: true))"
+                          OnAddToPlaylist="AddToPlaylistAsync" />
         <BbTypographyMuted Class="page-note">
             Los tags ausentes se muestran como «Sin datos». Pulsa el icono de reproducción para escuchar una canción.
         </BbTypographyMuted>

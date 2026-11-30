@@ -1,0 +1,51 @@
+@using DjTracks.Domain
+@implements IDisposable
+
+<BbDataTable TData="TrackFile" Data="@_files" InitialPageSize="@Math.Max(1, Files.Length)"
+             ShowToolbar="false" ShowPagination="false" AriaLabel="@AriaLabel" Class="tracks-table">
+    <Columns>
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Carátula" Id="artwork">
+            <CellTemplate Context="file">
+                <ArtworkThumbnail Library="@Library.ToLowerInvariant()" FileName="@file.FileName"
+                                  Year="@file.Year" Style="@file.Style" Session="@Session" Category="@Category" />
+            </CellTemplate>
+        </BbDataTableColumn>
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Año" Property="@(file => file.Year)"
+                           Visible="@ShowFolders" />
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Estilo" Property="@(file => file.Style)"
+                           Visible="@ShowFolders" />
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Fichero" Property="@(file => file.FileName)">
+            <CellTemplate Context="file">
+                <div class="file-name">@file.FileName</div>
+                @if (file.Warning is not null)
+                {
+                    <div class="text-warning text-small" role="status">@file.Warning</div>
+                }
+            </CellTemplate>
+        </BbDataTableColumn>
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Título"
+                           Property="@(file => Display(file, file.Title))" />
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Artista"
+                           Property="@(file => Display(file, string.Join(", ", file.Artists)))" />
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Álbum"
+                           Property="@(file => Display(file, file.Album))" />
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Duración" Property="Duration" />
+        <BbDataTableColumn TData="TrackFile" TValue="string" Header="Reproducción / cola" Id="actions">
+            <CellTemplate Context="file">
+                <div class="row-actions">
+                    <IconButton Label="Reproducir" Icon="play" Variant="ButtonVariant.Default"
+                                AriaLabel="@($"Reproducir {file.FileName}")" OnClick="() => OnPlay.InvokeAsync(file)" />
+                    <IconButton Label="Añadir a la cola" Icon="list-plus"
+                                AriaLabel="@($"Añadir a la cola {file.FileName}")" OnClick="() => OnEnqueue.InvokeAsync(file)" />
+                    @if (OnAddToPlaylist.HasDelegate)
+                    {
+                        <IconButton Label="Añadir a playlist" Icon="list-music"
+                                    AriaLabel="@($"Añadir a playlist {file.FileName}")"
+                                    OnClick="() => OnAddToPlaylist.InvokeAsync(file)" />
+                    }
+                </div>
+            </CellTemplate>
+        </BbDataTableColumn>
+    </Columns>
+    <EmptyTemplate>@EmptyMessage</EmptyTemplate>
+</BbDataTable>
