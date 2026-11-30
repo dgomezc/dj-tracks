@@ -713,6 +713,17 @@ las carpetas de primer nivel como artistas para acceder a sus directorios.
 El índice se marca modificado en cada consulta; no se aprovecha `ifModifiedSince`.
 Las playlists usan el store y el índice existentes: se refrescan las automáticas,
 se incluyen fechas del M3U y un error de resolución no devuelve listas parciales.
+Para `getPlaylists`, `PlaylistSnapshot` incluye las duraciones válidas de
+`#EXTINF`; el handler solo resuelve los archivos cuya duración falta o es
+desconocida/inválida. Así no abre todos los MP3 para listar el catálogo.
+`WriteAsync` conserva en el diccionario de información del M3U los nuevos
+`#EXTINF` que acaba de escribir, de modo que el snapshot de una automática
+actualizada los incluye en esa misma llamada. No es una caché adicional.
+Las duraciones se leen con cultura invariante, admiten fracciones y se convierten
+a segundos enteros como las canciones Subsonic. El catálogo conserva el total
+de referencias y los tiempos guardados en el M3U; no inventa duraciones ni
+silencia errores cuando debe resolver una desconocida. `getPlaylist` sigue
+resolviendo todos los MP3 de la playlist solicitada y devuelve sus tags actuales.
 
 La autenticación Subsonic verifica `MD5(contraseña + salt)` con comparación
 de tiempo constante. `Subsonic:Username` y `Subsonic:Password` son secretos de
@@ -735,6 +746,8 @@ web cargan miniaturas de forma diferida desde la UI, que consulta la API por
 HTTP; no exponen al navegador la dirección interna de la API. El usuario ha
 probado Tempus y Docker y ha comunicado que no ve playlists ni carátulas en
 Tempus; posteriormente confirma que la corrección de carátulas funciona y
-autoriza su merge. La incidencia de playlists sigue pendiente por separado.
+autoriza su merge. La corrección posterior del catálogo de playlists fue
+aceptada globalmente por el usuario el 30/11/2026 con autorización de merge,
+sin detalle de pruebas individuales ni de la versión del cliente.
 Ver instrucciones concretas en `README.md`; no hay migración automática ni
 formatos nuevos de persistencia.

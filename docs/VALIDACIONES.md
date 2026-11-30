@@ -7,7 +7,15 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
-- **Corrección de listados completos y carga progresiva: validadas por el usuario**.
+- **Catálogo de playlists de Tempus: aceptado y merge autorizado**.
+  Rama `fix/playlists-tempus`, desde `develop` con el PR #27 integrado;
+  PR [#28](https://github.com/dgomezc/dj-tracks/pull/28) hacia `develop`.
+  El catálogo Subsonic reutiliza las duraciones del M3U y
+  solo lee tags cuando no están disponibles. El 30/11/2026 el usuario confirma
+  «De momento todo Ok, mezcla los cambios y dime los siguientes pasos.».
+  Aceptación global y autorización expresa de merge, sin desglose de pruebas.
+  El agente no ha ejecutado Tempus ni confirmado la causa concreta original.
+- **Corrección de listados completos y carga progresiva: validadas e integradas**.
   Las tablas de Tracks, Sessions y Remember muestran todos los MP3 recibidos,
   sin limitarse a los cinco primeros. Incluye los resultados filtrados de Tracks.
   Rama `fix/listados-completos`; PR
@@ -16,13 +24,15 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   carga posterior de metadatos en paralelo y carátulas diferidas.
   El 30/11/2026 el usuario confirma «Todo está validado, continua».
   Aceptación global, sin atribuir resultados individuales a cada comprobación.
-  Pendiente de integración; no se ha solicitado expresamente el merge.
+  El mismo día autoriza «Hacer merge en develop y continuar con las playlists
+  de Tempus». PR comprobado mergeado a las 16:34:08 UTC, commit `fad8bf2`.
 - **Carátulas web y Subsonic: validadas y merge autorizado**:
   rama `dgomezc-caratulas-web-subsonic`, desde `develop` con el merge
   `dceec4b2`. PR [#26](https://github.com/dgomezc/dj-tracks/pull/26)
   hacia `develop`. El 26/11/2026 el usuario confirma «Funciona todo» y
   autoriza el merge; no detalla los resultados de cada comprobación. La
-  incidencia de playlists en Tempus se mantiene separada y sin resolver.
+  incidencia de playlists en Tempus se abordó después en el PR #28,
+  aceptado globalmente el 30/11/2026 con autorización de merge.
 - **F6.2: aceptada con incidencias conocidas y mergeada**:
   rama `fase/f6-2-subsonic`, desde `develop`; PR
   [#24](https://github.com/dgomezc/dj-tracks/pull/24) hacia `develop`.
@@ -30,7 +40,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   Tempus; indica que lo demás funciona bien, da por finalizada la fase y
   autoriza el merge. Pide las carátulas de Tracks, Sessions y Remember en
   los listados web y en Subsonic como tarea separada. La incidencia de
-  playlists permanece pendiente, sin atribuirle una causa ni una solución.
+  playlists se abordó después en el PR #28; el usuario acepta esa revisión
+  el 30/11/2026 y autoriza el merge, sin detallar sus comprobaciones.
 - **Revisión de rutas integrada y validada globalmente por el usuario**:
   rama `dgomezc-configuracion-de-carpetas`, desde `develop` con F2.3 integrada.
   PR [#25](https://github.com/dgomezc/dj-tracks/pull/25) mergeado en
@@ -125,6 +136,78 @@ sin desglose de resultados individuales.
 almacenamiento de red del usuario. La enumeración de nombres aún depende del
 acceso al sistema de archivos. La aceptación global del usuario no aporta
 mediciones de rendimiento ni detalles del almacenamiento utilizado.
+
+## Revisión: catálogo de playlists de Tempus (30/11/2026)
+
+**Estado:** aceptada globalmente por el usuario y merge autorizado el 30/11/2026:
+«De momento todo Ok, mezcla los cambios y dime los siguientes pasos.».
+No se atribuyen al usuario pruebas individuales ni una versión concreta del cliente.
+
+**Diagnóstico reproducido:** el listado web devuelve dos playlists mientras
+`getPlaylists` falla todo el catálogo si alguna referencia tiene un MP3 ausente,
+corrupto o bloqueado. Antes se resolvían todos los archivos y se leían todos sus
+tags incluso para listar nombres de playlists. El cliente
+[Tempus v4.33.0](https://github.com/eddyizm/tempus/blob/v4.33.0/app/src/main/java/com/eddyizm/tempus/repository/PlaylistRepository.java)
+llama a ese endpoint, sin presentar los fallos de esa llamada en su catálogo.
+Su [configuración HTTP](https://github.com/eddyizm/tempus/blob/v4.33.0/app/src/main/java/com/eddyizm/tempus/subsonic/RetrofitClient.kt)
+usa 30 segundos de espera de lectura. No se conoce la versión instalada por el
+usuario ni se han visto sus respuestas reales: no se atribuye una causa definitiva.
+
+**Cambio:** las duraciones válidas de `#EXTINF` forman parte del snapshot
+existente del M3U. `getPlaylists` las suma sin abrir esos MP3; conserva nombres,
+ID, propietario, fechas, número de canciones y solo lectura. Si falta duración
+o es desconocida/inválida, resuelve únicamente esas referencias, sin inventar
+ceros ni omitir playlists. `getPlaylist` sigue resolviendo todos los archivos
+de la playlist solicitada y devuelve un error explícito si no puede hacerlo.
+Las automáticas conservan la actualización viva y las nuevas duraciones al
+incorporar archivos. No hay caché nueva, formato nuevo ni cambios en el cliente.
+
+**Arranque:** Visual Studio 2026, .NET 10 y perfil **DJ Tracks (Api + UI)**,
+con FFmpeg disponible para la API; web `http://localhost:5050`, API
+`http://localhost:5247`. Configurar las cuatro rutas `Paths:*` existentes,
+Data escribible, y `Subsonic:Username`/`Subsonic:Password` exclusivos mediante
+user-secrets; reiniciar API. Un emulador Android accede a
+`http://10.0.2.2:5247`; un móvil físico necesita una escucha y dirección de
+la LAN/VPN accesibles y el firewall correspondiente. En Docker, reconstruir
+con `docker compose up -d --build` y usar `http://IP_DEL_SERVIDOR:5050`
+o el `UI_PORT` configurado. No exponer la API/BD directamente.
+
+**Checklist de la entrega (nuevo y regresión):** aceptada globalmente; las
+casillas conservan las comprobaciones propuestas, sin resultados individuales
+detallados por el usuario.
+
+- [ ] Con una playlist manual y otra automática visibles en la web, actualizar
+  el catálogo de Tempus: aparecen ambas con nombre y número de canciones.
+- [ ] Abrir ambas playlists y reproducir un Track y un Remember: canciones,
+  carátulas, audio y desplazamiento siguen funcionando; el servidor sigue
+  rechazando la edición mediante Subsonic.
+- [ ] En una copia de la biblioteca, añadir un MP3 que cumpla los filtros y
+  actualizar el catálogo: la automática refleja la nueva entrada y permite abrirla.
+- [ ] Con copias y una playlist cuyo M3U tiene duraciones `#EXTINF` válidas,
+  retirar temporalmente un MP3: el catálogo aún muestra las playlists; la
+  afectada no carga una lista parcial y la otra se abre normalmente.
+  Restaurarlo recupera la apertura sin modificar las referencias.
+- [ ] Revisar que los listados, la cola y la gestión de playlists en la web
+  siguen funcionando. Si Tempus no muestra el catálogo, registrar su versión,
+  mensaje y error Subsonic sin compartir URLs con credenciales, token ni salt.
+
+**Comprobaciones del agente:** solución compilada sin errores ni advertencias;
+API aislada y MP3 sintéticos. Antes: catálogo Subsonic fallido con MP3
+ausente/corrupto/bloqueado; después: catálogo correcto con `#EXTINF` conocido,
+manteniendo los errores al abrir una playlist inválida. Duraciones fraccionarias
+y desconocidas combinadas sin duplicar la suma, playlist vacía, error explícito
+si no se puede resolver una duración desconocida, automática viva de tres a
+cuatro entradas con duración correcta, detalle y Range 206 con 16 bytes.
+JSON/XML y alias `.view`, autenticación incorrecta rechazada y edición no
+admitida. Sin datos reales, emulador ni ejecución del cliente Android.
+
+**Limitaciones:** el catálogo usa los tiempos guardados en el M3U, que pueden
+diferir de los tags actuales. Sigue leyendo los MP3 sin duración conocida y los
+nuevos que una automática incorpora al M3U. M3U inválidos, almacenamiento
+inaccesible o duración desconocida imposible de resolver siguen siendo errores
+explícitos, no catálogos parciales. Abrir una playlist sigue leyendo sus MP3.
+El cliente puede no presentar los errores Subsonic. La aceptación global del
+usuario no aporta versión del cliente, mediciones ni detalle del almacenamiento.
 
 ## Carátulas en los listados y Subsonic
 
