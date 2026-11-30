@@ -588,13 +588,12 @@ con fechas UTC explícitas y sin acciones nuevas sobre audio, cola o playlists.
 
 `compose.yml` construye `api` y `ui` con sus Dockerfiles independientes.
 Como alternativa preparada y pendiente de validación, `compose.ghcr.yml`
-usa una imagen multietapa común .NET 10 para `api` y `ui`, seleccionando
-proceso y directorio de trabajo; incluye también React, activable mediante
-`compose.ghcr.react.yml` en un tercer contenedor con puerto opcional 5051.
+usa una imagen multietapa común .NET 10 para `api`, `ui` y `react`, seleccionando
+proceso y directorio de trabajo. Publica Blazor en 5050 y React en 5051 por
+defecto; ambos puertos son configurables.
 `db` sigue usando PostgreSQL 17. El workflow
 publica para `linux/amd64` a partir de una etiqueta Git y conserva la revisión
-en los metadatos OCI. Solo UI publica un puerto (5050 por
-defecto). Los nombres `api` y `db` se resuelven únicamente dentro de Docker:
+en los metadatos OCI. Los nombres `api` y `db` se resuelven únicamente dentro de Docker:
 `ApiBaseUrl=http://api:8080/` y conexión de estadísticas a `db`.
 La BD es nueva e independiente de la utilizada en desarrollo en el NAS.
 La migración de F5.1 se aplica mediante el servicio de arranque existente;

@@ -267,7 +267,8 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   de rutas, playlists, marcas y ondas comparten el bind mount `dj-tracks-data`.
   Despliegue HTTP solo en red local/VPN, sin añadir autenticación ni TLS.
   Alternativa GHCR preparada, pendiente de validación: una imagen linux/amd64
-  para API y UI en contenedores separados y React opcional en la misma imagen;
+  para API, Blazor y React en contenedores separados; ambas UI publican
+  sus puertos y API/BD permanecen internas;
   publicación por etiqueta Git y ejecución manual con etiqueta existente,
   sin compilar en el servidor.
 - **F6.2 (fase 2 del proyecto) Subsonic**: análisis de exponer API compatible para
