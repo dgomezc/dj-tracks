@@ -8,9 +8,11 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 ## Estado actual
 
 - **Imagen única GHCR: preparación pendiente de validación**: rama
-  `dgomezc-imagen-unica-ghcr`, incorporando `develop` y React. El usuario
-  autoriza integrar los cambios; la publicación y validación real de GHCR
-  y Ubuntu permanecen pendientes.
+  `dgomezc-imagen-unica-ghcr`, incorporando `develop` y React; PR
+  [#30](https://github.com/dgomezc/dj-tracks/pull/30) hacia `develop`.
+  El 30/11/2026 el usuario pide «mezcla todo en la rama principal y finaliza
+  las tareas»; se aclara el destino `develop` y el alcance GHCR. La
+  publicación y validación real de GHCR y Ubuntu permanecen pendientes.
 - **F7.1 UI alternativa React: aceptada y cerrada por petición del usuario**.
   Integración en `develop` mediante el PR
   [#29](https://github.com/dgomezc/dj-tracks/pull/29), desde
