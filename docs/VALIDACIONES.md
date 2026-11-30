@@ -9,7 +9,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 - **Catálogo de playlists de Tempus: corrección pendiente de validación del usuario**.
   Rama `fix/playlists-tempus`, desde `develop` con el PR #27 integrado;
-  sin PR todavía. El catálogo Subsonic reutiliza las duraciones del M3U y
+  PR [#28](https://github.com/dgomezc/dj-tracks/pull/28) hacia `develop`.
+  El catálogo Subsonic reutiliza las duraciones del M3U y
   solo lee tags cuando no están disponibles. No se ha ejecutado Tempus ni
   confirmado que esta sea la causa concreta de la instalación del usuario.
 - **Corrección de listados completos y carga progresiva: validadas e integradas**.
