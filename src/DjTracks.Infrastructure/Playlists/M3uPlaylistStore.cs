@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -73,8 +74,7 @@ public sealed class M3uPlaylistStore(PathSettings paths, TrackLibrary tracks,
                 var refreshed = await RefreshAutomaticAsync(settings, stored, ct);
                 if (refreshed.IsFailed)
                     return refreshed.ToResult();
-                var file = new FileInfo(stored.Path);
-                snapshots.Add(new PlaylistSnapshot(refreshed.Value, file.CreationTimeUtc, file.LastWriteTimeUtc));
+                snapshots.Add(Snapshot(stored, refreshed.Value));
             }
             return snapshots.OrderBy(item => item.Playlist.Name, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(item => item.Playlist.Id).ToArray();
@@ -89,9 +89,26 @@ public sealed class M3uPlaylistStore(PathSettings paths, TrackLibrary tracks,
             var refreshed = await RefreshAutomaticAsync(settings, stored.Value, ct);
             if (refreshed.IsFailed)
                 return refreshed.ToResult();
-            var file = new FileInfo(stored.Value.Path);
-            return new PlaylistSnapshot(refreshed.Value, file.CreationTimeUtc, file.LastWriteTimeUtc);
+            return Snapshot(stored.Value, refreshed.Value);
         }, ct);
+
+    private static PlaylistSnapshot Snapshot(StoredPlaylist stored, ManualPlaylist playlist)
+    {
+        Dictionary<PlaylistTrackReference, double> durations = [];
+        foreach (var entry in playlist.Entries)
+        {
+            if (!stored.Info.TryGetValue(entry.Track, out var info))
+                continue;
+            var comma = info.IndexOf(',');
+            if (comma > InfoPrefix.Length
+                && double.TryParse(info.AsSpan(InfoPrefix.Length, comma - InfoPrefix.Length),
+                    NumberStyles.Float, CultureInfo.InvariantCulture, out var duration)
+                && double.IsFinite(duration) && duration >= 0)
+                durations[entry.Track] = duration;
+        }
+        var file = new FileInfo(stored.Path);
+        return new PlaylistSnapshot(playlist, file.CreationTimeUtc, file.LastWriteTimeUtc, durations);
+    }
 
     public Task<Result<ManualPlaylist>> CreateAsync(string name, CancellationToken ct) =>
         ExecuteAsync<ManualPlaylist>(async settings =>
@@ -430,8 +447,10 @@ public sealed class M3uPlaylistStore(PathSettings paths, TrackLibrary tracks,
                 location = location.Replace(Path.DirectorySeparatorChar, '/');
             if (location.StartsWith('#'))
                 location = "./" + location;
-            content.AppendLine(infos.TryGetValue(reference, out var info) ? info
-                : ReadInfo(settings, reference, ct, requireAvailable: playlist.Filters is not null));
+            if (!infos.TryGetValue(reference, out var info))
+                infos[reference] = info = ReadInfo(settings, reference, ct,
+                    requireAvailable: playlist.Filters is not null);
+            content.AppendLine(info);
             content.AppendLine(location);
         }
 

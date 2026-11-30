@@ -16,10 +16,10 @@ public sealed class GetPlaylistsHandler(M3uPlaylistStore store, PlaylistTrackRes
         List<SubsonicPlaylist> playlists = [];
         foreach (var snapshot in snapshots.Value)
         {
-            var result = Convert(snapshot, ct);
+            var result = Convert(snapshot, ct, includeEntries: false);
             if (result.IsFailed)
                 return result.ToResult();
-            playlists.Add(result.Value with { Entry = null });
+            playlists.Add(result.Value);
         }
         return playlists.ToArray();
     }
@@ -30,9 +30,13 @@ public sealed class GetPlaylistsHandler(M3uPlaylistStore store, PlaylistTrackRes
         return snapshot.IsFailed ? snapshot.ToResult() : Convert(snapshot.Value, ct);
     }
 
-    private Result<SubsonicPlaylist> Convert(PlaylistSnapshot snapshot, CancellationToken ct)
+    private Result<SubsonicPlaylist> Convert(PlaylistSnapshot snapshot, CancellationToken ct,
+        bool includeEntries = true)
     {
-        var result = resolver.Resolve(snapshot.Playlist.Entries.Select(entry => entry.Track), ct);
+        var references = snapshot.Playlist.Entries
+            .Where(entry => includeEntries || !snapshot.Durations.ContainsKey(entry.Track))
+            .Select(entry => entry.Track);
+        var result = resolver.Resolve(references, ct);
         if (result.IsFailed)
             return result.ToResult();
         if (result.Value.Any(item => item.Details.DurationSeconds is not { } seconds
@@ -48,9 +52,12 @@ public sealed class GetPlaylistsHandler(M3uPlaylistStore store, PlaylistTrackRes
                 : new SubsonicId("Remember", [reference.Category!]);
             return SubsonicChild.Song(parent.Child(reference.FileName), parent, item.Details);
         }).ToArray();
+        var duration = entries.Sum(entry => (long)entry.Duration!.Value);
+        if (!includeEntries)
+            duration += snapshot.Durations.Values.Sum(seconds => (long)Math.Min(int.MaxValue, seconds));
         return new SubsonicPlaylist(snapshot.Playlist.Id.ToString("N"), snapshot.Playlist.Name,
-            configuration["Subsonic:Username"]!, false, true, entries.Length,
-            entries.Sum(entry => (long)entry.Duration!.Value), snapshot.CreatedUtc, snapshot.ChangedUtc, entries);
+            configuration["Subsonic:Username"]!, false, true, snapshot.Playlist.Entries.Length,
+            duration, snapshot.CreatedUtc, snapshot.ChangedUtc, includeEntries ? entries : null);
     }
 }
 
