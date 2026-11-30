@@ -9,10 +9,9 @@ una imagen GHCR y sin código en el servidor, consulta
 [DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md); su publicación y validación real
 están pendientes.
 
-> **Estado:** el usuario ha probado Tempus y Docker e informa de que las
-> playlists y carátulas no aparecen en Tempus; estas incidencias siguen
-> pendientes. La compatibilidad con otros clientes depende de las funciones que
-> soliciten.
+> Las revisiones de carátulas y playlists de Tempus fueron aceptadas
+> globalmente por el usuario. La compatibilidad con otros clientes depende
+> de las funciones que soliciten.
 
 ## 1. Qué se pone en marcha
 
@@ -50,19 +49,16 @@ la API y PostgreSQL permanecen en la red interna de Docker.
 
 - Ubuntu Server con [Docker Engine y el complemento Compose](https://docs.docker.com/engine/install/ubuntu/)
   instalados y funcionando; `docker compose version` debe mostrar una versión.
-- El código de DJ Tracks en el servidor, en una revisión que incluya F6.2.
-  Actualmente la implementación está en la rama del
-  [PR #24](https://github.com/dgomezc/dj-tracks/pull/24), aceptado con
-  incidencias conocidas. Si todavía no tiene el repositorio, puede obtener esa rama:
+- El código de DJ Tracks en el servidor, en una revisión de `develop` que
+  incluya las revisiones integradas. Si todavía no tiene el repositorio:
 
   ```bash
-  git clone --branch fase/f6-2-subsonic https://github.com/dgomezc/dj-tracks.git
+  git clone --branch develop https://github.com/dgomezc/dj-tracks.git
   cd dj-tracks
   ```
 
   Si ya tiene el proyecto, sitúese en su directorio y seleccione la revisión
-  adecuada sin sobrescribir cambios locales. Tras una integración futura, use
-  la rama donde se haya incorporado.
+  adecuada sin sobrescribir cambios locales.
 - Una dirección IP o nombre de host del servidor accesible desde el navegador
   y el teléfono. En el servidor, `hostname -I` muestra sus direcciones; elija
   la correspondiente a la LAN o VPN. En el teléfono, `localhost` señala al
@@ -193,8 +189,7 @@ URL base salvo que el cliente indique expresamente lo contrario.
 4. Guarde la conexión y, si el cliente ofrece una prueba, ejecútela. Una
    contraseña incorrecta debe rechazarse. Después seleccione la navegación por
    carpetas/bibliotecas, abra Tracks, Sessions o Remember y reproduzca un MP3.
-5. Consulte las playlists existentes: deben ser de **solo lectura**, aunque
-   el usuario informa de que actualmente no las ve en Tempus. Las
+5. Consulte las playlists existentes: deben ser de **solo lectura**. Las
    automáticas se actualizan al consultarlas; las playlists actuales solo
    incluyen Tracks y Remember, no Sessions.
 

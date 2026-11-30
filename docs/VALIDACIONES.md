@@ -87,6 +87,8 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
   reutilizar etiquetas publicadas.
 - [ ] Compose sin fuentes: `db` saludable, `api` y `ui` activos, solo UI
   publicada; bibliotecas, carátulas, interactividad, audio y seek funcionan.
+- [ ] Con `compose.ghcr.react.yml`, abrir React en el puerto 5051 y comprobar
+  bibliotecas, reproducción y Subsonic; comparte API y datos con Blazor.
 - [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,
   marcas, caché de ondas y claves persisten al recrear contenedores.
 - [ ] Tempus conecta por URL de UI; comprobar audio, carátulas y playlists.
@@ -94,14 +96,14 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
   comprobaciones; ensayar rollback con datos compatibles en un entorno de
   prueba. Cambiar la imagen no revierte migraciones ni datos.
 
-**Comprobaciones del agente:** `dotnet build DjTracks.slnx` correcto, sin
-advertencias ni errores; `docker compose config --quiet` correcto para ambos
-Compose con valores de prueba. Construcción local `linux/amd64` correcta;
-Docker Desktop con datos sintéticos aislados: PostgreSQL saludable, API y UI
-activos, API UID 1654, HTML y recurso Blazor, audio Range 206 y ping Subsonic
-autenticado a través de UI. Se retiraron los contenedores, volúmenes y datos
-de prueba. No se ha comprobado interactividad visual, publicación en GitHub,
-descarga GHCR ni despliegue en Ubuntu.
+**Comprobaciones del agente:** `dotnet build DjTracks.slnx` correcto con Node
+24 aislado; npm avisó de que ESLint 9 ya no tiene soporte. Ambos modelos
+Compose son válidos y la imagen común `linux/amd64` se construyó localmente.
+En Docker Desktop, con datos sintéticos aislados, PostgreSQL estaba saludable
+y API, Blazor y React arrancaron. Se comprobaron HTML y recursos de ambas UI,
+consulta de API desde React, audio Range 206 y ping Subsonic autenticado a
+través de ambas UI, y UID 1654 en React. No se ha comprobado interactividad
+visual, publicación en GitHub, descarga GHCR ni despliegue en Ubuntu.
 ## F7.1 UI alternativa React
 
 **Estado:** aceptada y cerrada por petición del usuario del 30/11/2026, con

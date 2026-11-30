@@ -1,11 +1,12 @@
 # Publicación y despliegue con GHCR
 
-Esta alternativa usa **una imagen** `ghcr.io/dgomezc/dj-tracks` para dos
-contenedores independientes: `ui` y `api`. PostgreSQL permanece separado.
-Está preparada para `linux/amd64`, no para servidores ARM. Solo `ui` publica
-un puerto; la API y PostgreSQL se comunican por la red de Compose. La UI
+Esta alternativa usa **una imagen** `ghcr.io/dgomezc/dj-tracks` para
+contenedores independientes `ui` y `api`, y opcionalmente `react`.
+PostgreSQL permanece separado. Está preparada para `linux/amd64`, no para
+servidores ARM. Por defecto solo `ui` publica un puerto; la API y PostgreSQL
+se comunican por la red de Compose. La UI
 mantiene el proxy de audio y Subsonic. La imagen incluye FFmpeg y ejecuta
-ambos procesos sin root, como UID 1654.
+los procesos sin root, como UID 1654. React es opt-in y comparte la API y datos.
 
 **Estado:** archivos preparados, pendientes de integración y de publicación y
 validación real. No existe una versión publicada como consecuencia de esta
@@ -126,14 +127,34 @@ docker compose -f compose.ghcr.yml ps
 `http://IP_DEL_SERVIDOR:5050` (o el `UI_PORT` elegido): explora las tres
 bibliotecas, reproduce y comprueba la interactividad; en Configuración usa
 **Probar conexión**. Desde Tempus usa esa misma URL base y las credenciales
-Subsonic. Verifica reproducción, carátulas y playlists; la incidencia de
-playlists en Tempus sigue pendiente. Los logs se consultan con
+Subsonic. Verifica reproducción, carátulas y playlists. Los logs se consultan con
 `docker compose -f compose.ghcr.yml logs --tail=100 api` o `ui`; pueden
 contener datos sensibles.
 
 La web y el resto de la API no tienen autenticación ni TLS. No publiques el
 puerto en Internet; limita el acceso a LAN/VPN. La autenticación Subsonic no
 protege la UI. `docker compose down -v` elimina volúmenes persistentes.
+
+### UI React opcional
+
+Para ejecutar React junto a Blazor y la misma API, descarga también el
+override de la **misma etiqueta Git** de la imagen:
+
+```bash
+curl -fL -o compose.ghcr.react.yml https://raw.githubusercontent.com/dgomezc/dj-tracks/v1.0.0/compose.ghcr.react.yml
+docker compose -f compose.ghcr.yml -f compose.ghcr.react.yml config --quiet
+docker compose -f compose.ghcr.yml -f compose.ghcr.react.yml pull
+docker compose -f compose.ghcr.yml -f compose.ghcr.react.yml up -d
+docker compose -f compose.ghcr.yml -f compose.ghcr.react.yml ps
+```
+
+Sustituye `v1.0.0` por la etiqueta real; si el repositorio es privado,
+transfiere el archivo por un medio seguro. Abre `http://IP_DEL_SERVIDOR:5051`
+o el puerto `REACT_PORT` de `.env`: React debe mostrar las bibliotecas y
+reproducir audio. Publica un segundo puerto, por lo que también debe limitarse
+a LAN/VPN. Al operar o actualizar los servicios incluyendo React, utiliza
+ambos argumentos `-f` como arriba y conserva también el override en la copia.
+Las colas son independientes; los datos son compartidos.
 
 ## 4. Actualización, copia y rollback
 
@@ -155,7 +176,9 @@ docker run --rm --user 0 -v dj-tracks_ui-keys:/source:ro -v "$PWD/backup:/backup
 docker compose -f compose.ghcr.yml start api ui
 ```
 
-El ejemplo de `tar` usa `/srv/dj-tracks-data`: adáptalo a tu ruta real.
+Si React está activo, detén también `react` con ambos archivos `-f` antes
+de copiar y vuelve a arrancarlo después. El ejemplo de `tar` usa
+`/srv/dj-tracks-data`: adáptalo a tu ruta real.
 Sustituye `<digest-real>` por el digest de la imagen instalada. El comando
 para claves monta el volumen existente en solo lectura. Comprueba cada
 comando, el contenido y la capacidad de restauración antes de proceder. El
