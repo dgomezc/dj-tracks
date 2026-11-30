@@ -7,6 +7,16 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
+- **Corrección de listados completos y carga progresiva: validadas por el usuario**.
+  Las tablas de Tracks, Sessions y Remember muestran todos los MP3 recibidos,
+  sin limitarse a los cinco primeros. Incluye los resultados filtrados de Tracks.
+  Rama `fix/listados-completos`; PR
+  [#27](https://github.com/dgomezc/dj-tracks/pull/27) hacia `develop`.
+  Revisión del 30/11/2026 a petición del usuario: nombres/carpetas primero y
+  carga posterior de metadatos en paralelo y carátulas diferidas.
+  El 30/11/2026 el usuario confirma «Todo está validado, continua».
+  Aceptación global, sin atribuir resultados individuales a cada comprobación.
+  Pendiente de integración; no se ha solicitado expresamente el merge.
 - **Carátulas web y Subsonic: validadas y merge autorizado**:
   rama `dgomezc-caratulas-web-subsonic`, desde `develop` con el merge
   `dceec4b2`. PR [#26](https://github.com/dgomezc/dj-tracks/pull/26)
@@ -21,16 +31,100 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
   autoriza el merge. Pide las carátulas de Tracks, Sessions y Remember en
   los listados web y en Subsonic como tarea separada. La incidencia de
   playlists permanece pendiente, sin atribuirle una causa ni una solución.
-- **Revisión de rutas integrada, pendiente de validación del usuario**:
+- **Revisión de rutas integrada y validada globalmente por el usuario**:
   rama `dgomezc-configuracion-de-carpetas`, desde `develop` con F2.3 integrada.
   PR [#25](https://github.com/dgomezc/dj-tracks/pull/25) mergeado en
-  `develop`; la validación del usuario sigue pendiente.
+  `develop`; incluida en la confirmación global del 30/11/2026
+  («Todo está validado, continua»), sin detalle de pruebas individuales.
   Estructura confirmada el 15/11/2026: `dj-tracks-data` contiene
   `playlists`, `session-marks` y `tracks-waves`; Tracks, Sessions y Remember
   se configuran por separado. Sin formulario de rutas ni JSON de ajustes.
 - F2.3: PR [#23](https://github.com/dgomezc/dj-tracks/pull/23) comprobado
   **mergeado** el 15/11/2026 a las 10:23:16 UTC. Las notas históricas
   inferiores conservan la evidencia y no sustituyen este estado.
+
+## Corrección de listados completos
+
+**Requisitos:** Visual Studio 2026, .NET 10 y perfil **DJ Tracks (Api + UI)**;
+API `http://localhost:5247` y UI `http://localhost:5050`. Configurar las cuatro
+rutas `Paths:*` de la API como indica `README.md`. Preparar carpetas de prueba
+con más de cinco MP3 y otras con cinco o menos, sin modificar la biblioteca real.
+
+**Checklist de la entrega:** aceptada globalmente el 30/11/2026.
+Las casillas conservan las comprobaciones propuestas, sin atribuir al usuario
+un resultado individual que no ha detallado.
+
+- [ ] En Tracks, abrir un año y un estilo con más de cinco MP3: aparecen todos
+  los ficheros indicados por el contador, incluido el último. Repetir con filtros.
+- [ ] En Sessions, abrir una carpeta con más de cinco MP3: aparecen todos los
+  archivos indicados por el contador, incluido el último.
+- [ ] En Remember, revisar Cortas y Largas con más de cinco MP3: aparecen todos
+  los archivos indicados por el contador. Cambiar entre categorías de tamaños
+  diferentes y volver a cargar mantiene el listado completo.
+- [ ] Comprobar carpetas vacías y con cinco o menos MP3; reproducir y añadir a
+  la cola una canción posterior a la quinta y comprobar su carátula.
+
+**Comprobaciones del agente:** solución compilada sin errores ni advertencias.
+Con API/UI aisladas y MP3 sintéticos, navegador con 9 Tracks (también con
+filtros), 8 Sessions y 120 Remember; comprobadas una sesión vacía, una categoría
+con 3 MP3, el cambio de categoría y añadir a la cola una canción posterior a
+la quinta. No se comprobó la reproducción ni la carátula con música real.
+
+### Revisión: carga progresiva (30/11/2026)
+
+**Requisitos:** mismo perfil y rutas de la sección anterior; MP3 con tags y
+carátula, otros sin ellos y una copia de un MP3 dañado. Para apreciar la carga,
+usar una carpeta numerosa o almacenamiento lento; no alterar los originales.
+
+**Checklist de la revisión:** incluida en la aceptación global del 30/11/2026,
+sin desglose de resultados individuales.
+
+- [ ] Abrir Tracks, una sesión y ambas categorías Remember: aparecen primero
+  todos los nombres; las columnas indican «Cargando…» hasta recibir los tags.
+  Título, artista, álbum y duración se completan sin pulsar recargar; las
+  carátulas aparecen independientemente y al desplazarse por el listado.
+- [ ] Aplicar filtros en Tracks y comprobar todas las coincidencias, también
+  las posteriores a la quinta. La lectura de tags no bloquea la navegación.
+- [ ] Mientras cargan los tags, cambiar de carpeta/categoría, aplicar otros
+  filtros o recargar: no aparecen tags ni carátulas de la selección anterior.
+- [ ] Reproducir o encolar antes de terminar la carga, y navegar a otra página:
+  no se interrumpe el audio y «Ahora suena» completa sus tags. Avanzar desde
+  la cola conserva la identidad y los datos de cada archivo.
+- [ ] Sin tags, aparece «Sin datos» tras la lectura; sin imagen, el indicador
+  de carátula. Un MP3 dañado o retirado muestra aviso individual sin ocultar
+  el resto del listado; volver a cargar permite reintentarlo.
+
+**Comprobaciones del agente (30/11/2026):**
+
+- `dotnet build DjTracks.slnx --no-restore`: correcto, sin errores ni
+  advertencias. API/UI aisladas con MP3 sintéticos, sin bibliotecas reales.
+- HTML inicial con los 13 nombres de Remember y sin solicitar metadatos ni
+  miniaturas durante prerender. Con respuestas retenidas, el navegador muestra
+  todos los nombres y «Cargando…»; se observaron cuatro peticiones de tags
+  simultáneas. Las imágenes pueden completarse sin liberar los tags.
+- Lectura ligera de Tracks, sus filtros y Sessions: 12 archivos pendientes
+  en cada caso. Navegador: 12 filas completas con tags en las tres vistas,
+  incluida la última. API: sesión vacía sin archivos.
+- Un MP3 bloqueado en exclusiva sigue apareciendo sin aviso en el listado
+  ligero; el listado completo sí informa de que no puede leerlo. Esto
+  comprueba que la primera fase no abre el contenido del MP3.
+- Cambio de Cortas a Largas con tags retenidos: no aparecen filas ni tags de
+  la categoría anterior al liberar las respuestas. Un archivo corrupto
+  muestra su aviso individual; un MP3 sin tags termina en «Sin datos» y uno
+  sin imagen conserva su indicador.
+- Canción encolada antes de recibir los tags y reproducida tras abandonar su
+  listado: «Ahora suena» obtiene los metadatos por separado. Reproducción
+  iniciada con tags retenidos: al liberarlos se conserva el mismo elemento
+  de audio, URL, pausa y posición fijada en cinco segundos; la ficha se actualiza.
+- Endpoint individual: tags de las tres bibliotecas, valores Year/Style
+  normalizados, nombre con traversal y sesión incompleta rechazados (400),
+  archivo inexistente (404). Las llamadas sin `includeMetadata=false`
+  conservan los metadatos completos.
+
+**Limitaciones:** no se ha medido el rendimiento con la música ni el
+almacenamiento de red del usuario. La enumeración de nombres aún depende del
+acceso al sistema de archivos. La aceptación global del usuario no aporta
+mediciones de rendimiento ni detalles del almacenamiento utilizado.
 
 ## Carátulas en los listados y Subsonic
 
@@ -68,6 +162,9 @@ La incidencia de playlists en Tempus no forma parte de este cambio.
 
 ## Revisión de rutas: configuración del servidor y datos unificados
 
+**Validación:** el usuario la acepta globalmente el 30/11/2026
+(«Todo está validado, continua»), sin especificar pruebas ni entornos concretos.
+
 **Requisitos de arranque:**
 
 - **Visual Studio 2026:** perfil **DJ Tracks (Api + UI)**, .NET 10, FFmpeg
@@ -87,7 +184,8 @@ La incidencia de playlists en Tempus no forma parte de este cambio.
   copiar del antiguo `App_Data/Waveforms` a `tracks-waves`.
   No borrar volúmenes ni datos originales; no se migran automáticamente.
 
-**Pendiente del usuario (nuevo y regresión):**
+**Checklist de la entrega (nuevo y regresión):** aceptación global, sin
+confirmación individual de cada comprobación.
 
 - [ ] Arrancar sin entrar en Configuración: se crean solo `playlists`,
   `session-marks` y `tracks-waves` bajo datos; las tres bibliotecas se
@@ -141,8 +239,9 @@ La incidencia de playlists en Tempus no forma parte de este cambio.
   no escribible por UID 1654 impide arrancar con `UnauthorizedAccessException`.
   Contenedores, red, imágenes y volúmenes del proyecto de prueba retirados.
 - No se generaron tests ni se modificaron datos de instalaciones existentes.
-  Sigue pendiente la validación visual del usuario, la migración con sus
-  M3U/marcas y el despliegue en el host Ubuntu/NAS real.
+  En esa entrega quedaban pendientes la validación visual, la migración con
+  M3U/marcas y el despliegue en Ubuntu/NAS real. La aceptación global del
+  30/11/2026 cierra la validación, sin precisar cuáles de estas pruebas se hicieron.
 
 **Limitaciones:** sin migración automática ni recarga de configuración en
 caliente. Cambiar la ubicación de playlists exige revisar sus referencias

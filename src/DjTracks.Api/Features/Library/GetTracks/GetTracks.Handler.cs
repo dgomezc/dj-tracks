@@ -12,7 +12,7 @@ public sealed class GetTracksHandler(PathSettings settings, TrackLibrary library
     {
         try
         {
-            var listing = library.Browse(settings.Tracks, request.Year, request.Style, ct);
+            var listing = library.Browse(settings.Tracks, request.Year, request.Style, ct, request.IncludeMetadata);
             if (listing.IsSuccess)
                 foreach (var track in listing.Value.Tracks.Where(track => track.Warning is not null))
                     logger.LogWarning("No se pudieron leer los tags de {Year}/{Style}/{FileName}",

@@ -13,7 +13,8 @@ public sealed class GetFilteredTracksHandler(PathSettings settings, TrackLibrary
         try
         {
             var listing = library.Search(settings.Tracks,
-                new TrackFilter(request.Year ?? [], request.Group ?? [], request.Substyle ?? []), ct);
+                new TrackFilter(request.Year ?? [], request.Group ?? [], request.Substyle ?? []), ct,
+                request.IncludeMetadata);
             if (listing.IsFailed)
                 return listing;
             foreach (var track in listing.Value.Tracks.Where(track => track.Warning is not null))

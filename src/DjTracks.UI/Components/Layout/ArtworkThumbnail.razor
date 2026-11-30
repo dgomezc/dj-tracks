@@ -2,8 +2,11 @@
 
 <span class="artwork-thumbnail">
     <span>Sin carátula o no disponible</span>
-    <img src="@Url" alt="@($"Carátula de {FileName}")" loading="lazy"
-         onerror="this.hidden=true" />
+    @if (_interactive)
+    {
+        <img src="@Url" alt="@($"Carátula de {FileName}")" loading="lazy" decoding="async" width="64" height="64"
+             onerror="this.hidden=true" />
+    }
 </span>
 
 @code {
@@ -13,6 +16,17 @@
     [Parameter] public string? Style { get; set; }
     [Parameter] public string? Session { get; set; }
     [Parameter] public string? Category { get; set; }
+
+    private bool _interactive;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
 
     private string Url => QueryHelpers.AddQueryString($"/artwork/{Library}",
         new Dictionary<string, string?>

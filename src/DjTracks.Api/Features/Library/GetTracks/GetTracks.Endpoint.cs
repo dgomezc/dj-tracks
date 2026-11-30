@@ -2,7 +2,7 @@ using DjTracks.Api.Shared;
 
 namespace DjTracks.Api.Features.Library.GetTracks;
 
-public sealed record GetTracksRequest(string? Year, string? Style);
+public sealed record GetTracksRequest(string? Year, string? Style, bool IncludeMetadata = true);
 
 public static class GetTracksEndpoint
 {

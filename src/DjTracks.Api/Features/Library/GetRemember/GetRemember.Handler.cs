@@ -12,7 +12,7 @@ public sealed class GetRememberHandler(PathSettings settings, RememberLibrary li
     {
         try
         {
-            var result = library.Browse(settings.Remember, request.Category!, ct);
+            var result = library.Browse(settings.Remember, request.Category!, ct, request.IncludeMetadata);
             if (result.IsSuccess)
                 foreach (var file in result.Value.Files.Where(file => file.Warning is not null))
                     logger.LogWarning("No se pudieron leer los tags de Remember/{Category}/{FileName}",

@@ -5,6 +5,7 @@ using DjTracks.Api.Features.Library.GetSessionTracklist;
 using DjTracks.Api.Features.Library.GetRemember;
 using DjTracks.Api.Features.Library.GetTrackFilters;
 using DjTracks.Api.Features.Library.GetFilteredTracks;
+using DjTracks.Api.Features.Library.GetTrackMetadata;
 using DjTracks.Api.Features.Library.SessionMarks;
 using DjTracks.Infrastructure.Library;
 
@@ -24,6 +25,7 @@ public static class LibraryFeature
         .AddScoped<SessionMarksHandler>()
         .AddScoped<GetTracksHandler>()
         .AddScoped<GetTrackFiltersHandler>()
+        .AddScoped<GetTrackMetadataHandler>()
         .AddScoped<GetFilteredTracksHandler>();
 
     public static RouteGroupBuilder MapLibraryFeature(this RouteGroupBuilder api)
@@ -36,6 +38,7 @@ public static class LibraryFeature
         api.MapSessionMarks();
         api.MapGetTrackFilters();
         api.MapGetFilteredTracks();
+        api.MapGetTrackMetadata();
         return api;
     }
 }

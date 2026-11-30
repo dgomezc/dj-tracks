@@ -36,7 +36,10 @@ public partial class Sessions
         try
         {
             var url = QueryHelpers.AddQueryString("api/library/sessions",
-                new Dictionary<string, string?> { ["year"] = year, ["session"] = session });
+                new Dictionary<string, string?>
+                {
+                    ["year"] = year, ["session"] = session, ["includeMetadata"] = "false"
+                });
             var result = await Http.GetForResultAsync<SessionListing>(url, Logger);
             if (result.IsFailed)
                 _error = result.Errors[0].Message;
@@ -76,15 +79,4 @@ public partial class Sessions
             Player.Play(audioUrl, waveformUrl, artworkUrl, file, _session, tracklistUrl);
     }
 
-    private static string Display(string? value) => string.IsNullOrWhiteSpace(value) ? "Sin datos" : value;
-
-    private static string Duration(double? seconds)
-    {
-        if (seconds is null)
-            return "Sin datos";
-        var duration = TimeSpan.FromSeconds(seconds.Value);
-        return duration.TotalHours >= 1
-            ? $"{(int)duration.TotalHours}:{duration.Minutes:00}:{duration.Seconds:00}"
-            : $"{(int)duration.TotalMinutes}:{duration.Seconds:00}";
-    }
 }

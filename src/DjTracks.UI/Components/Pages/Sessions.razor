@@ -57,40 +57,9 @@ else if (_listing is not null)
     else
     {
         <h3 class="section-title">@_session · @_listing.Files.Length archivos MP3</h3>
-        <BbDataTable TData="TrackFile" Data="@_listing.Files" ShowToolbar="false" ShowPagination="false"
-                     AriaLabel="Archivos de la sesión" Class="tracks-table">
-            <Columns>
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Carátula" Id="artwork">
-                    <CellTemplate Context="file">
-                        <ArtworkThumbnail Library="sessions" FileName="@file.FileName" Year="@_year" Session="@_session" />
-                    </CellTemplate>
-                </BbDataTableColumn>
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Fichero" Property="@(file => file.FileName)">
-                    <CellTemplate Context="file">
-                        <div class="file-name">@file.FileName</div>
-                        @if (file.Warning is not null)
-                        {
-                            <div class="text-warning text-small" role="status">@file.Warning</div>
-                        }
-                    </CellTemplate>
-                </BbDataTableColumn>
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Título" Property="@(file => Display(file.Title))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Artista" Property="@(file => Display(string.Join(", ", file.Artists)))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Álbum" Property="@(file => Display(file.Album))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Duración" Property="@(file => Duration(file.DurationSeconds))" />
-                <BbDataTableColumn TData="TrackFile" TValue="string" Header="Reproducción / cola" Id="actions">
-                    <CellTemplate Context="file">
-                        <div class="row-actions">
-                            <IconButton Label="Reproducir" Icon="play" Variant="ButtonVariant.Default"
-                                        AriaLabel="@($"Reproducir {file.FileName}")" OnClick="() => PlaySession(file)" />
-                            <IconButton Label="Añadir a la cola" Icon="list-plus"
-                                        AriaLabel="@($"Añadir a la cola {file.FileName}")" OnClick="() => PlaySession(file, enqueue: true)" />
-                        </div>
-                    </CellTemplate>
-                </BbDataTableColumn>
-            </Columns>
-            <EmptyTemplate>No hay ficheros MP3 en esta sesión.</EmptyTemplate>
-        </BbDataTable>
+        <LibraryFileTable @key="_listing.Files" Files="@_listing.Files" Library="Sessions" Session="@_session"
+                          AriaLabel="Archivos de la sesión" EmptyMessage="No hay ficheros MP3 en esta sesión."
+                          OnPlay="@(file => PlaySession(file))" OnEnqueue="@(file => PlaySession(file, enqueue: true))" />
         <BbTypographyMuted Class="page-note">
             Pulsa reproducir para escuchar una sesión o añádela sin interrumpir el audio.
             La onda se carga progresivamente; la carátula se lee del MP3.
