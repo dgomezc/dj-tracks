@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuildReact Condition="'$(BuildReact)' == ''">true</BuildReact>
+    <DefaultItemExcludes>$(DefaultItemExcludes);ClientApp\node_modules\**;ClientApp\dist\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DjTracks.Domain\DjTracks.Domain.csproj" />
+    <PackageReference Include="Yarp.ReverseProxy" Version="2.3.0" />
+    <Compile Include="..\DjTracks.UI\Shared\ArtworkEndpoint.cs" Link="Shared\ArtworkEndpoint.cs" />
+    <Compile Include="..\DjTracks.UI\Shared\HttpClientResultExtensions.cs" Link="Shared\HttpClientResultExtensions.cs" />
+    <Content Remove="ClientApp\**" />
+    <None Include="ClientApp\**" Exclude="ClientApp\node_modules\**;ClientApp\dist\**" />
+  </ItemGroup>
+  <Target Name="RestoreReactClient" Condition="'$(BuildReact)' == 'true'"
+          Inputs="ClientApp\package.json;ClientApp\package-lock.json" Outputs="ClientApp\node_modules\.package-lock.json">
+    <Exec WorkingDirectory="ClientApp" Command="npm ci --no-fund --no-audit" />
+  </Target>
+  <Target Name="BuildReactClient" BeforeTargets="Build" DependsOnTargets="RestoreReactClient" Condition="'$(BuildReact)' == 'true'">
+    <Exec WorkingDirectory="ClientApp" Command="npm run build" />
+  </Target>
+  <Target Name="PublishReactClient" AfterTargets="ComputeFilesToPublish">
+    <Error Condition="!Exists('ClientApp\dist\index.html')" Text="Faltan los assets React. Compila el cliente antes de publicar con BuildReact=false o --no-build." />
+    <ItemGroup>
+      <ReactAsset Include="ClientApp\dist\**" />
+      <ResolvedFileToPublish Include="@(ReactAsset)">
+        <RelativePath>ClientApp\dist\%(ReactAsset.RecursiveDir)%(ReactAsset.Filename)%(ReactAsset.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>
