@@ -556,8 +556,12 @@ con fechas UTC explícitas y sin acciones nuevas sobre audio, cola o playlists.
 
 ## 11. Despliegue Docker en Ubuntu (F6.1)
 
-`compose.yml` crea `db` (PostgreSQL 17), `api` y `ui`, cada proyecto con su
-Dockerfile multietapa SDK/runtime .NET 10. Solo UI publica un puerto (5050 por
+`compose.yml` construye `api` y `ui` con sus Dockerfiles independientes.
+Como alternativa preparada y pendiente de validación, `compose.ghcr.yml`
+usa una imagen multietapa común .NET 10 para `api` y `ui`, seleccionando
+proceso y directorio de trabajo; `db` sigue usando PostgreSQL 17. El workflow
+publica para `linux/amd64` a partir de una etiqueta Git y conserva la revisión
+en los metadatos OCI. Solo UI publica un puerto (5050 por
 defecto). Los nombres `api` y `db` se resuelven únicamente dentro de Docker:
 `ApiBaseUrl=http://api:8080/` y conexión de estadísticas a `db`.
 La BD es nueva e independiente de la utilizada en desarrollo en el NAS.
@@ -575,7 +579,7 @@ No se exponen endpoints de configuración o estadísticas a través del proxy.
 Sin esta opción, Visual Studio conserva las URLs absolutas y los puertos
 habituales, sin registrar rutas de proxy.
 
-El Dockerfile de UI publica con los componentes Razor presentes al restaurar:
+Los Dockerfiles que publican UI incluyen los componentes Razor al restaurar:
 restaurar solo los `.csproj` antes de copiarlos puede omitir los recursos
 internos de Blazor en .NET 10 y dejar una página sin interactividad.
 

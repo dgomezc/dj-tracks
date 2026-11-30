@@ -7,6 +7,11 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
+- **Imagen única GHCR: preparación pendiente de validación**: rama
+  `dgomezc-imagen-unica-ghcr`, desde `develop`; sin commit, push ni PR.
+  No se ha publicado ningún paquete ni desplegado en Ubuntu. El usuario ha
+  autorizado preparar esta alternativa en un worktree sin incorporar la
+  corrección de listados que permanece en el checkout principal.
 - **Carátulas web y Subsonic: validadas y merge autorizado**:
   rama `dgomezc-caratulas-web-subsonic`, desde `develop` con el merge
   `dceec4b2`. PR [#26](https://github.com/dgomezc/dj-tracks/pull/26)
@@ -31,6 +36,43 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 - F2.3: PR [#23](https://github.com/dgomezc/dj-tracks/pull/23) comprobado
   **mergeado** el 15/11/2026 a las 10:23:16 UTC. Las notas históricas
   inferiores conservan la evidencia y no sustituyen este estado.
+
+## Imagen única GHCR: publicación y despliegue
+
+**Requisitos y pasos:** integrar primero los archivos y seguir
+`docs/DESPLIEGUE-GHCR.md`: habilitar Actions y permisos de paquetes, crear
+una etiqueta nueva sobre el código validado, revisar el job, hacer público el
+paquete y guardar su digest. En Ubuntu amd64 con Docker/Compose, obtener
+`compose.ghcr.yml` y `.env.example` de esa misma etiqueta; preparar `.env`,
+cuatro carpetas existentes y permisos UID 1654. Arrancar con
+`docker compose -f compose.ghcr.yml up -d` y abrir
+`http://IP_DEL_SERVIDOR:5050` desde LAN/VPN.
+
+**Pendiente del usuario:**
+
+- [ ] Publicación por etiqueta: job correcto, imagen `linux/amd64`, versión y
+  revisión de la etiqueta, paquete público descargable sin autenticación.
+- [ ] Ejecución manual con etiqueta Git existente, preferiblemente tras un
+  fallo de publicación; una versión inexistente o inválida falla. No mover ni
+  reutilizar etiquetas publicadas.
+- [ ] Compose sin fuentes: `db` saludable, `api` y `ui` activos, solo UI
+  publicada; bibliotecas, carátulas, interactividad, audio y seek funcionan.
+- [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,
+  marcas, caché de ondas y claves persisten al recrear contenedores.
+- [ ] Tempus conecta por URL de UI; comprobar audio, carátulas y playlists.
+  La incidencia conocida de playlists en Tempus sigue sin resolverse.
+- [ ] Tras hacer copias restaurables, actualizar por digest y repetir las
+  comprobaciones; ensayar rollback con datos compatibles en un entorno de
+  prueba. Cambiar la imagen no revierte migraciones ni datos.
+
+**Comprobaciones del agente:** `dotnet build DjTracks.slnx` correcto, sin
+advertencias ni errores; `docker compose config --quiet` correcto para ambos
+Compose con valores de prueba. Construcción local `linux/amd64` correcta;
+Docker Desktop con datos sintéticos aislados: PostgreSQL saludable, API y UI
+activos, API UID 1654, HTML y recurso Blazor, audio Range 206 y ping Subsonic
+autenticado a través de UI. Se retiraron los contenedores, volúmenes y datos
+de prueba. No se ha comprobado interactividad visual, publicación en GitHub,
+descarga GHCR ni despliegue en Ubuntu.
 
 ## Carátulas en los listados y Subsonic
 

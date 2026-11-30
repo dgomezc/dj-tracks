@@ -4,6 +4,11 @@ Este tutorial describe una instalación en **Ubuntu Server** con Docker Compose.
 Permite abrir DJ Tracks en un navegador y conectar un cliente Subsonic, como
 Tempus, desde la misma red local o VPN.
 
+Esta guía construye desde el código fuente. Para la alternativa preparada con
+una imagen GHCR y sin código en el servidor, consulta
+[DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md); su publicación y validación real
+están pendientes.
+
 > **Estado:** el usuario ha probado Tempus y Docker e informa de que las
 > playlists y carátulas no aparecen en Tempus; estas incidencias siguen
 > pendientes. La compatibilidad con otros clientes depende de las funciones que

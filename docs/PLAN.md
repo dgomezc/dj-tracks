@@ -264,6 +264,9 @@ El estado de entrega y las checklists se mantienen en `VALIDACIONES.md`. Una imp
   estadísticas y claves de protección de datos de Blazor. Desde la revisión
   de rutas, playlists, marcas y ondas comparten el bind mount `dj-tracks-data`.
   Despliegue HTTP solo en red local/VPN, sin añadir autenticación ni TLS.
+  Alternativa GHCR preparada, pendiente de validación: una imagen linux/amd64
+  para API y UI en contenedores separados; publicación por etiqueta Git y
+  ejecución manual con etiqueta existente, sin compilar en el servidor.
 - **F6.2 (fase 2 del proyecto) Subsonic**: análisis de exponer API compatible para
   clientes Android. Decisiones del 15/11/2026 para una primera implementación:
   cliente [Tempus](https://github.com/eddyizm/tempus); exploración por carpetas
