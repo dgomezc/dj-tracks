@@ -10,7 +10,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 - **Corrección de listados completos y carga progresiva: validadas por el usuario**.
   Las tablas de Tracks, Sessions y Remember muestran todos los MP3 recibidos,
   sin limitarse a los cinco primeros. Incluye los resultados filtrados de Tracks.
-  Rama `fix/listados-completos`; sin PR todavía.
+  Rama `fix/listados-completos`; PR
+  [#27](https://github.com/dgomezc/dj-tracks/pull/27) hacia `develop`.
   Revisión del 30/11/2026 a petición del usuario: nombres/carpetas primero y
   carga posterior de metadatos en paralelo y carátulas diferidas.
   El 30/11/2026 el usuario confirma «Todo está validado, continua».
