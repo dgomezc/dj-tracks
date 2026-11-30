@@ -9,7 +9,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 - **F7.1 UI alternativa React: implementada, pendiente de validación**.
   Rama `fase/f7-1-ui-react` desde `develop`, con el PR #28 mergeado.
-  PR hacia `develop` en preparación; **sin autorización de merge**.
+  PR [#29](https://github.com/dgomezc/dj-tracks/pull/29) abierto hacia
+  `develop`, listo para revisión; **sin autorización de merge**.
   Petición expresa del usuario para implementar toda la UI alternativa en
   esta rama, conservando Blazor. Ver requisitos y checklist en la sección
   F7.1 inferior. No se avanza a otra fase ni se considera validada por compilar.
