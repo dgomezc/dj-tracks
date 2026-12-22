@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 namespace DjTracks.Api.Features.Stats;
 
 public sealed class InitializeStatisticsDatabase(IServiceScopeFactory scopeFactory,
-    IConfiguration configuration, ILogger<InitializeStatisticsDatabase> logger) : BackgroundService
+    StatisticsConnection connection, ILogger<InitializeStatisticsDatabase> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (string.IsNullOrWhiteSpace(configuration.GetConnectionString("Statistics")))
+        if (!connection.IsConfigured)
         {
             logger.LogWarning("Estadísticas desactivadas: configura ConnectionStrings:Statistics en user-secrets o entorno.");
             return;

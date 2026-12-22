@@ -7,15 +7,26 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Estado actual
 
-- **Versionado automático y novedades: pendiente de integración y validación.**
+- **Versionado automático y novedades: integrado; pendiente de validación.**
   PR [#32](https://github.com/dgomezc/dj-tracks/pull/32) hacia `develop`.
   El 30/11/2026 el usuario pide reunir API, Blazor y React en un único
   contenedor de aplicación; PostgreSQL permanece separado. La imagen `v1.0.0`
   publicada es anterior y no contiene esta corrección.
   La publicación se prepara por PR mergeado en `develop`; la comprobación de
-  resumen solo será obligatoria si se configura la protección de la rama tras
-  integrar el workflow. No se ha creado una versión de prueba ni ejecutado el
-  workflow real.
+  resumen solo será obligatoria si se configura la protección de la rama.
+  La publicación real de `v1.0.1` tuvo un fallo parcial y se recuperó
+  mediante el workflow manual. Queda pendiente la validación del usuario.
+- **Nombre fijo y conexión PostgreSQL por campos: pendientes de integración.**
+  PR [#33](https://github.com/dgomezc/dj-tracks/pull/33). La revisión
+  renombra el servicio y contenedor de aplicación a `dj-tracks` y separa los
+  cuatro campos de conexión; `v1.0.1` aún usa `app` y la cadena anterior.
+  Se necesita una imagen posterior para este Compose; no se ha alterado la
+  etiqueta publicada.
+  Los dos modelos Compose se han validado con el nombre explícito y mantienen
+  el volumen de estadísticas. Con PostgreSQL aislado se comprobó la conexión
+  granular con contraseña especial, migración y diagnóstico, compatibilidad
+  con la cadena anterior, prioridad de los campos, error seguro ante datos
+  parciales y entorno Production. La validación en servidor queda pendiente.
 - **Imagen única GHCR: publicada, pendiente de validación del usuario**: PR
   [#30](https://github.com/dgomezc/dj-tracks/pull/30) mergeado en `develop`.
   El 30/11/2026 el usuario pide «mezcla todo en la rama principal y finaliza
@@ -84,8 +95,8 @@ Consultar siempre el estado real de GitHub antes de actuar sobre un PR.
 
 ## Imagen única GHCR: publicación y despliegue
 
-**Requisitos y pasos:** integrar primero los archivos, esperar a la publicación
-de una versión posterior a `v1.0.0` y seguir `docs/DESPLIEGUE-GHCR.md`. En
+**Requisitos y pasos:** integrar esta revisión, esperar una imagen posterior
+a `v1.0.1` y seguir `docs/DESPLIEGUE-GHCR.md`. En
 Ubuntu amd64 con Docker/Compose, obtener `compose.ghcr.yml` y `.env.example`
 de esa misma etiqueta; preparar `.env`,
 cuatro carpetas existentes y permisos UID 1654. Arrancar con
@@ -103,9 +114,12 @@ cuatro carpetas existentes y permisos UID 1654. Arrancar con
 - [ ] Reejecutar la publicación por número de PR: conserva versión y resumen,
   no sobrescribe la imagen ni duplica el comentario. Probar un fallo parcial
   controlado antes de la publicación y confirmar la recuperación.
-- [ ] Compose sin fuentes: `dj-tracks_db` saludable y un único contenedor `app` activo;
+- [ ] Compose sin fuentes: `dj-tracks_db` saludable y un único contenedor `dj-tracks` activo;
   puertos 5050 y 5051 publicados, API/BD sin puertos del host. Comprobar que
-  `app` usa UID 1654 y que la API no acepta conexiones de otro contenedor.
+  `dj-tracks` usa UID 1654 y que la API no acepta conexiones de otro contenedor.
+- [ ] Configurar `POSTGRES_HOST`, `POSTGRES_DB`, `POSTGRES_USER` y
+  `POSTGRES_PASSWORD`, conservar los valores de la base existente y comprobar
+  desde ambas interfaces que «Probar conexión» indica migraciones aplicadas.
 - [ ] En ambas UI comprobar bibliotecas, carátulas, interactividad, audio,
   seek y Subsonic; React comparte API y datos con Blazor.
 - [ ] Estadísticas y Configuración → Probar conexión funcionan; playlists,
@@ -125,7 +139,7 @@ de imagen ausente. No sustituyen una ejecución real de Actions ni comprueban
 el registro o publicación reales de esta revisión.
 
 **Revisión del contenedor único:** repetir todas las comprobaciones anteriores
-de interfaz y persistencia con la futura imagen, pues cambia la topología.
+de interfaz y persistencia con la imagen publicada, pues cambia la topología.
 Son nuevas las verificaciones de un único contenedor `app`, aislamiento de la
 API, parada y reinicio ante fallo. La imagen publicada `v1.0.0` no se modificó.
 El agente compiló `dotnet build DjTracks.slnx` sin errores, construyó la imagen
@@ -225,7 +239,7 @@ sin atribuir resultados individuales que el usuario no ha detallado.
   diálogos/tooltips y móvil: persisten preferencias; controles accesibles
   y visibles. Sin lateral, gestionar playlists desde su página.
 - [ ] **Integración:** abrir una URL profunda de React, reiniciar y comparar
-  datos con Blazor. En el Compose actual ambos se ejecutan en `app`: React en
+  datos con Blazor. En el Compose actual ambos se ejecutan en `dj-tracks`: React en
   `5051`, Blazor en `5050`, mismos datos, sin publicar API/BD. Solo LAN/VPN.
 
 **Comprobaciones del agente con datos sintéticos aislados:**
@@ -512,7 +526,7 @@ confirmación individual de cada comprobación.
 - [ ] Con copias migradas, abrir y reproducir playlists manuales/automáticas
   y comprobar marcas anteriores antes de retirar los respaldos.
 - [ ] Cambiar una ruta, reiniciar API (VS) o ejecutar
-  `docker compose up -d app` (Docker): se usa la nueva ruta sin consultar
+  `docker compose up -d dj-tracks` (Docker): se usa la nueva ruta sin consultar
   `settings.json`. Editar `.env` sin recrear no cambia el proceso existente.
 - [ ] En un entorno de prueba, una ruta obligatoria vacía/relativa o raíz de
   datos ausente/sin permisos impide iniciar con error explícito y no crea

@@ -7,7 +7,8 @@ Tempus, desde la misma red local o VPN.
 Esta guía construye desde el código fuente. Para la alternativa preparada con
 una imagen GHCR y sin código en el servidor, consulta
 [DESPLIEGUE-GHCR.md](DESPLIEGUE-GHCR.md). `v1.0.0` usa el despliegue
-anterior; el contenedor unificado aún no está publicado ni validado en Ubuntu.
+anterior; el contenedor unificado está publicado en `v1.0.1` pero no se ha
+validado en Ubuntu.
 
 > Las revisiones de carátulas y playlists de Tempus fueron aceptadas
 > globalmente por el usuario. La compatibilidad con otros clientes depende
@@ -19,15 +20,15 @@ anterior; el contenedor unificado aún no está publicado ni validado en Ubuntu.
   Navegador y Tempus: IP_DEL_SERVIDOR:5050 (Blazor) o :5051 (React)
                          |
              +-----------v------------+       +------------------+
-             | app: Blazor + React    |------>| dj-tracks_db     |
+             | dj-tracks: ambas UI    |------>| dj-tracks_db     |
              | y API en loopback      |       | estadísticas     |
              +-----------+------------+       +------------------+
                          |
               Bibliotecas y datos del servidor
 ```
 
-Compose inicia `app` y `dj-tracks_db`. **Subsonic forma parte de la API dentro de
-`app`**; no hay otro contenedor de aplicación. Ambas UI tienen su puerto
+Compose inicia `dj-tracks` y `dj-tracks_db`. **Subsonic forma parte de la API dentro de
+`dj-tracks`**; no hay otro contenedor de aplicación. Ambas UI tienen su puerto
 publicado; la API solo escucha en loopback y PostgreSQL no publica puertos.
 
 > **Seguridad:** utilice únicamente LAN o VPN, restrinja el puerto a redes
@@ -105,6 +106,9 @@ REMEMBER_PATH=/srv/music/Remember
 DJ_TRACKS_DATA_PATH=/srv/dj-tracks-data
 UI_PORT=5050
 REACT_PORT=5051
+POSTGRES_HOST=dj-tracks_db
+POSTGRES_DB=djtracks
+POSTGRES_USER=djtracks
 POSTGRES_PASSWORD=<contraseña-exclusiva-de-postgresql>
 SUBSONIC_USERNAME=<usuario-subsonic>
 SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
@@ -118,6 +122,9 @@ SUBSONIC_PASSWORD=<contraseña-exclusiva-de-subsonic>
 | `DJ_TRACKS_DATA_PATH` | Carpeta raíz existente, legible y escribible por UID 1654. |
 | `UI_PORT` | Puerto accesible desde la red; si se omite, `5050`. |
 | `REACT_PORT` | Puerto de React; si se omite, `5051`. |
+| `POSTGRES_HOST` | Host accesible desde la aplicación; por defecto `dj-tracks_db`. |
+| `POSTGRES_DB` | Base nueva; por defecto `djtracks`. |
+| `POSTGRES_USER` | Usuario de la base nueva; por defecto `djtracks`. |
 | `POSTGRES_PASSWORD` | Contraseña de la base nueva. Use 64 caracteres hexadecimales. |
 | `SUBSONIC_USERNAME` | Usuario exclusivo para los clientes Subsonic. |
 | `SUBSONIC_PASSWORD` | Contraseña exclusiva para Subsonic, distinta de la de PostgreSQL. |
@@ -128,6 +135,11 @@ secretos; no los comparta ni los suba al repositorio. Los valores hexadecimales
 evitan problemas de interpretación de caracteres especiales de Compose. Si
 deja vacías las credenciales Subsonic, la web puede funcionar, pero las
 peticiones Subsonic autenticadas se rechazan.
+
+La aplicación construye la cadena a partir de los cuatro parámetros
+PostgreSQL. `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` también se
+usan para inicializar una base nueva: no cambian una base ya creada. Al
+actualizar, conserva los valores existentes o modifica primero PostgreSQL.
 
 La API creará `playlists`, `session-marks` y `tracks-waves` dentro de la raíz
 de datos. Si está migrando una instalación anterior, **no empiece con carpetas
@@ -153,8 +165,8 @@ docker compose ps
 El primer comando valida la configuración sin imprimir secretos. El segundo
 construye la imagen e inicia la aplicación y PostgreSQL; la primera
 vez puede tardar varios minutos. El tercero muestra su estado: `dj-tracks_db` y
-`app` deben estar en ejecución y `dj-tracks_db` debe aparecer saludable. Compruebe los
-errores con `docker compose logs --tail=100 app` o `dj-tracks_db`.
+`dj-tracks` deben estar en ejecución y `dj-tracks_db` debe aparecer saludable. Compruebe los
+errores con `docker compose logs --tail=100 dj-tracks` o `dj-tracks_db`.
 Los logs pueden contener información sensible; revíselos antes de
 compartirlos.
 
@@ -206,13 +218,13 @@ admiten rangos arbitrarios ni `timeOffset` distinto de cero.
 
 ```bash
 docker compose ps                    # estado
-docker compose logs --tail=100 app   # diagnóstico de API, UI y Subsonic
+docker compose logs --tail=100 dj-tracks   # diagnóstico de API, UI y Subsonic
 docker compose stop                  # parar sin borrar contenedores ni datos
 docker compose start                 # iniciar contenedores existentes
 ```
 
 Después de cambiar rutas o credenciales Subsonic en `.env`, ejecute
-`docker compose up -d app` para recrear el contenedor. Lo mismo al cambiar
+`docker compose up -d dj-tracks` para recrear el contenedor. Lo mismo al cambiar
 `UI_PORT` o `REACT_PORT`. `docker compose restart` o
 `start` no aplican cambios de configuración. Tras actualizar código, use
 `docker compose up -d --build`. No cambie `POSTGRES_PASSWORD` en una base ya

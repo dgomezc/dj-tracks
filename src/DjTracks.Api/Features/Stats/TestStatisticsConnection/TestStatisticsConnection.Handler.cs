@@ -7,11 +7,11 @@ using Microsoft.EntityFrameworkCore;
 namespace DjTracks.Api.Features.Stats.TestStatisticsConnection;
 
 public sealed class TestStatisticsConnectionHandler(StatisticsDbContext database,
-    IConfiguration configuration, ILogger<TestStatisticsConnectionHandler> logger)
+    StatisticsConnection connection, ILogger<TestStatisticsConnectionHandler> logger)
 {
     public async Task<Result<StatisticsConnectionStatus>> HandleAsync(CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(configuration.GetConnectionString("Statistics")))
+        if (!connection.IsConfigured)
         {
             logger.LogWarning("Prueba de PostgreSQL solicitada sin conexión de estadísticas configurada");
             return new AppError(ErrorKind.Unavailable, "Conexión no configurada.",

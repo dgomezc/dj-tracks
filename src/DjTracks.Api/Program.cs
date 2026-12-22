@@ -31,7 +31,7 @@ builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<PathSettings>
 builder.Services.AddLibraryFeature();
 builder.Services.AddStreamingFeature();
 builder.Services.AddPlaylistsFeature();
-builder.Services.AddStatsFeature();
+builder.Services.AddStatsFeature(builder.Configuration);
 builder.Services.AddSubsonicFeature();
 
 var app = builder.Build();

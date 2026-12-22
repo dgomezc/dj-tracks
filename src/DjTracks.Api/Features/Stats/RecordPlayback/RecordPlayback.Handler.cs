@@ -7,11 +7,11 @@ using Microsoft.EntityFrameworkCore;
 namespace DjTracks.Api.Features.Stats.RecordPlayback;
 
 public sealed class RecordPlaybackHandler(StatisticsDbContext database,
-    IConfiguration configuration, ILogger<RecordPlaybackHandler> logger)
+    StatisticsConnection connection, ILogger<RecordPlaybackHandler> logger)
 {
     public async Task<Result<Guid>> HandleAsync(RecordPlaybackRequest request, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(configuration.GetConnectionString("Statistics")))
+        if (!connection.IsConfigured)
             return DatabaseUnavailable("La conexión a PostgreSQL no está configurada. Añade ConnectionStrings:Statistics a user-secrets.");
 
         var playback = request.Playback!;
